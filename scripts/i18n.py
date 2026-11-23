@@ -449,9 +449,8 @@ COSTUME_NOUNS = {
 COSTUME_WORD_ALL = {**COSTUME_COLORS, **COSTUME_MODIFIERS, **COSTUME_NOUNS}
 
 
-def translate_costume_keywords(kw: str) -> tuple[str, list[str]]:
-    """Parse an English costume keyword string into (a natural Chinese costume name, a list of separate Chinese terms)."""
-    tokens = kw.split()
+def merge_costume_tokens(tokens: list[str]) -> list[str]:
+    """Group raw keyword tokens into phrase units (shared by the Chinese and English composers)."""
     merged = []
     i = 0
     while i < len(tokens):
@@ -501,6 +500,14 @@ def translate_costume_keywords(kw: str) -> tuple[str, list[str]]:
         else:
             merged.append(t)
             i += 1
+
+    return merged
+
+
+def translate_costume_keywords(kw: str) -> tuple[str, list[str]]:
+    """Parse an English costume keyword string into (a natural Chinese costume name, a list of separate Chinese terms)."""
+    tokens = kw.split()
+    merged = merge_costume_tokens(tokens)
 
     ext_mods = dict(COSTUME_MODIFIERS, ribbon_mod="蝴蝶结", camisole_mod="吊带", corset_mod="束腰")
     ext_nouns = dict(

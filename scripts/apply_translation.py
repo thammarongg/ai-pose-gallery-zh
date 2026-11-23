@@ -14,6 +14,7 @@ import sys
 from collections import Counter
 
 import i18n
+import i18n_en
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
@@ -42,6 +43,17 @@ if bad:
             print(f"  [{k}] {s}")
     sys.exit(1)
 
+def pose_en(x):
+    en = {
+        "体系": i18n_en.SYSTEM_EN[x["系統"]],
+        "分类": i18n_en.CATEGORY_EN[x["分類"]],
+        "姿势名称": i18n_en.POSE_EN[x["ポーズ名"]],
+        "角度": i18n_en.ANGLE_EN[x["アングル"]],
+    }
+    en["检索"] = f'{x["id"]} {x["ポーズ番号"]} {en["体系"]} {en["分类"]} {en["姿势名称"]} {en["角度"]}'
+    return en
+
+
 pose_out = []
 for x in pose_data:
     pose_out.append({
@@ -54,6 +66,7 @@ for x in pose_data:
         "缩略图": x["サムネ"],
         "原图": x["原寸"],
         "检索": f'{x["id"]} {i18n.SYSTEM[x["系統"]]}{i18n.CATEGORY[x["分類"]]}{i18n.POSE[x["ポーズ名"]]}{i18n.ANGLE[x["アングル"]]}',
+        "en": pose_en(x),
     })
 with open(os.path.join(DATA, "pose-zh.json"), "w", encoding="utf-8") as f:
     json.dump(pose_out, f, ensure_ascii=False, indent=1)
@@ -82,6 +95,8 @@ if os.path.exists(costume_path):
         cid = x["id"]
         cat_zh = i18n.COSTUME_CATEGORY[x["カテゴリ"]]
         name_zh, tags_zh = i18n.translate_costume_keywords(x["キーワード"])
+        name_en, tags_en = i18n_en.translate_costume_keywords_en(x["キーワード"])
+        cat_en = i18n_en.COSTUME_CATEGORY_EN[x["カテゴリ"]]
         thumb_rel = f"thumbs/costume/{cid}.webp"
         img_rel = f"img/costume/{cid}.webp"
         costume_out.append({
@@ -94,6 +109,8 @@ if os.path.exists(costume_path):
             "预览图": img_rel,
             "原图": img_rel,
             "检索": f'{cid} {cat_zh} {name_zh} {" ".join(tags_zh)} {x["キーワード"]}',
+            "en": {"分类": cat_en, "服装名称": name_en, "标签": tags_en,
+                   "检索": f'{cid} {cat_en} {name_en} {x["キーワード"]}'},
         })
 
     with open(os.path.join(DATA, "costume-zh.json"), "w", encoding="utf-8") as f:
@@ -142,6 +159,15 @@ if os.path.exists(portrait_path):
             title_zh = style_zh
         else:
             title_zh = f"{hair_zh}・{style_zh}"
+        sec_en = i18n_en.PORTRAIT_SECTION_EN[x["section"]]
+        hair_en = i18n_en.PORTRAIT_HAIR_EN[x["hair"]]
+        style_en = i18n_en.PORTRAIT_STYLE_EN[raw_style]
+        if not raw_style:
+            title_en = f"{hair_en} · Standard"
+        elif hair_zh in style_zh:
+            title_en = style_en
+        else:
+            title_en = f"{hair_en} · {style_en}"
         thumb_rel = f"thumbs/portrait/{pid}.webp"
         full_rel = f"img/portrait/{pid}.webp"
         portrait_out.append({
@@ -158,6 +184,8 @@ if os.path.exists(portrait_path):
             "缩略图": thumb_rel,
             "原图": full_rel,
             "检索": f"{pid} {sec_zh} {hair_zh} {style_zh}",
+            "en": {"分区": sec_en, "发长": hair_en, "发型名称": style_en, "标题": title_en,
+                   "检索": f"{pid} {sec_en} {hair_en} {style_en}"},
         })
 
     with open(os.path.join(DATA, "portrait-zh.json"), "w", encoding="utf-8") as f:

@@ -68,6 +68,17 @@ step "node: lint";        pnpm -s exec oxlint --deny-warnings
 step "node: unit tests";  pnpm -s test
 step "node: typecheck+build"; pnpm -s build >/dev/null
 step "py: compile";       python3 -I -m py_compile __init__.py comfyui_plugin/*.py scripts/*.py
+step "data: generators reproduce data/ (offline)"
+GENERATED="data/pose-zh.json data/meta-zh.json data/costume-zh.json data/costume-meta-zh.json data/portrait-zh.json data/portrait-meta-zh.json data/translations.csv data/costume-gia-anime-zh.json data/costume-shisei-zh.json data/costume-anime-zh.json data/labels-en.json skills/costume-reference-anime/references/catalog.csv"
+# shellcheck disable=SC2086
+before="$(shasum $GENERATED)"
+( cd scripts && python3 apply_translation.py >/dev/null && python3 import_gia_anime.py >/dev/null \
+  && python3 import_shisei_costumes.py >/dev/null && python3 import_charadb.py >/dev/null && python3 build_labels_en.py >/dev/null )
+# shellcheck disable=SC2086
+if [ "$before" != "$(shasum $GENERATED)" ]; then
+  echo "generated data was stale and has been regenerated; review 'git diff data skills' and commit it" >&2
+  exit 1
+fi
 
 step "promoted rules (scripts/rules/)"
 for rule in scripts/rules/R*.sh; do

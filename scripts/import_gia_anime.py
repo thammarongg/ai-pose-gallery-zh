@@ -1,9 +1,12 @@
 """Rebuild Gia anime metadata from a pinned snapshot; does not download or mirror images."""
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from i18n_en import SOURCE_EN, TOP_CATEGORY_EN  # noqa: E402
 ANIME_ORIGIN = "https://ai-costume-anime-gallery.pages.dev/"
 
 
@@ -35,6 +38,10 @@ def main():
                 raise ValueError(f"Unexpected image path: {rid}")
             item[field] = ANIME_ORIGIN + expected
         item["检索"] += f" gia-anime {rid} ギア 动漫"
+        en = dict(local["en"], 一级分类=TOP_CATEGORY_EN["二次元"], 来源=SOURCE_EN[item["来源"]])
+        en["检索"] += f" gia-anime {rid} ギア anime"
+        item.pop("en")  # copied from the base row; re-add so it stays the last key
+        item["en"] = en
         anime.append(item)
     write_json(ROOT / "data/costume-gia-anime-zh.json", anime)
     write_json(ROOT / "data/gia-anime/source.json", {

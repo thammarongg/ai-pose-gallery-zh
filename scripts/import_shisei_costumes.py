@@ -11,9 +11,12 @@ import re
 import base64
 import subprocess
 import urllib.request
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from i18n_en import SHISEI_EN, TOP_CATEGORY_EN  # noqa: E402
 SHISEI_REVISION = "8f61ceab10e45f8d3afd254900903733a0ba76ee"
 SHISEI_RAW = f"https://raw.githubusercontent.com/wquguru/shisei/{SHISEI_REVISION}/"
 LABELS = {"front": "正面", "diag": "斜侧", "side": "侧面", "back": "背面"}
@@ -28,6 +31,13 @@ def write_json(path, data):
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def shisei_en(row):
+    name = row["era_en"] + " · " + row["name_en"]
+    return {"一级分类": TOP_CATEGORY_EN["现实"], "分类": SHISEI_EN["中国历代"], "服装名称": name,
+            "标签": [row["era_en"], SHISEI_EN["男装" if row["gender"] == "M" else "女装"]],
+            "来源": "Shisei · wquguru", "检索": f"shisei {row['id']} {SHISEI_EN['中国历代']} {name} {row['desc_en']}"}
 
 
 def main():
@@ -63,7 +73,8 @@ def main():
                             服装名称=name, 标签=[row["era_zh"], "男装" if row["gender"] == "M" else "女装"],
                             关键词=row["desc_en"], 缩略图=default["缩略图"], 预览图=default["预览图"], 原图=default["原图"],
                             selectedView=default["id"], views=views, 来源="Shisei · wquguru", 来源地址="https://github.com/wquguru/shisei",
-                            检索=f"shisei {row['id']} 中国历代 {name} {row['desc_en']}"))
+                            检索=f"shisei {row['id']} 中国历代 {name} {row['desc_en']}",
+                            en=shisei_en(row)))
     if len(outfits) != 57 or sum(len(r["views"]) for r in outfits) != 227:
         raise ValueError("Chinese historical snapshot counts changed; please review")
     write_json(ROOT / "data/costume-shisei-zh.json", outfits)
