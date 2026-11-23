@@ -12,7 +12,7 @@
 
 </details>
 
-**Live demo:** <https://ai-pose-gallery.anhao.app/>
+**Upstream live demo (Chinese edition):** <https://ai-pose-gallery.anhao.app/>
 **Original sites:**
 - Pose library (blank mannequin): <https://ai-pose-gallery.pages.dev/>
 - Pose depth map library (Depth): <https://ai-pose-depth-gallery.pages.dev/>
@@ -21,7 +21,8 @@
 
 **Original gallery author:** ギア (@giaaibusi); anime costume author: たき AI ([@taki_auto](https://x.com/taki_auto) · [CharaDB](https://charadb-2fi.pages.dev/)).
 **Chinese edition maintainer:** Anhao · [X @anhao_ai](https://x.com/anhao_ai)
-**GitHub:** <https://github.com/anhao/ai-pose-gallery-zh>
+**Upstream GitHub (Chinese edition):** <https://github.com/anhao/ai-pose-gallery-zh>
+**This English fork:** <https://github.com/thammarongg/ai-pose-gallery-zh>
 
 > ⚠️ **Disclaimer (required reading)**:
 > 1. **Learning and creative use only**: This project and its plugin/workflows are **for personal learning, figure and motion study, lawful artistic creation, and technical exchange only**. Any use that violates laws or regulations, produces illegal or pornographic content, or infringes the lawful rights of others (such as face-swapping real people without authorization) is strictly prohibited.
@@ -102,7 +103,7 @@ No extra Python dependencies needed (it reuses ComfyUI's bundled `torch`, `numpy
 
 ```bash
 cd /path/to/ComfyUI/custom_nodes
-git clone --depth 1 https://github.com/anhao/ai-pose-gallery-zh.git
+git clone --depth 1 https://github.com/thammarongg/ai-pose-gallery-zh.git
 ```
 
 After restarting ComfyUI:
@@ -220,6 +221,7 @@ npx wrangler deploy
 If you connect GitHub in the Cloudflare Dashboard to build Workers automatically:
 - **Build command**: `bash scripts/build.sh`
 - **Deploy command**: `npx wrangler deploy`
+- **Environment variable (optional)**: `SITE_URL=https://your-domain.example` adds the canonical / `og:url` / absolute `og:image` tags and generates `sitemap.xml`. Without it, those tags and the sitemap are omitted; `robots.txt` is always generated.
 
 ### Option 2: Cloudflare Pages deployment
 
@@ -232,6 +234,7 @@ If you connect GitHub in the Cloudflare Dashboard to build Workers automatically
    | Framework preset | `None` (or `Vite`) |
    | Build command | `bash scripts/build.sh` |
    | Build output directory | `dist` |
+   | Environment variable (optional) | `SITE_URL` = your site URL, e.g. `https://your-domain.example` |
 
 ---
 
@@ -252,7 +255,7 @@ If you connect GitHub in the Cloudflare Dashboard to build Workers automatically
 | `portrait-reference` | 1,499 | Portraits: front-face reference · styling & mood, searchable by hair length / 51 hairstyles |
 
 ```bash
-git clone --depth 1 https://github.com/anhao/ai-pose-gallery-zh.git ~/ai-pose-gallery-zh
+git clone --depth 1 https://github.com/thammarongg/ai-pose-gallery-zh.git ~/ai-pose-gallery-zh
 mkdir -p ~/.claude/skills
 for d in ~/ai-pose-gallery-zh/skills/*-reference*; do ln -s "$d" ~/.claude/skills/; done
 ```

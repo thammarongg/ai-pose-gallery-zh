@@ -87,13 +87,13 @@ export function AppSidebar() {
           <SidebarMenuItem>
             <SidebarMenuButton size="sm" asChild tooltip="View GitHub repository">
               <a
-                href="https://github.com/anhao/ai-pose-gallery-zh"
+                href="https://github.com/thammarongg/ai-pose-gallery-zh"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-xs text-muted-foreground"
               >
                 <ExternalLinkIcon className="size-3.5" />
-                <span>GitHub · @anhao_ai</span>
+                <span>GitHub</span>
               </a>
             </SidebarMenuButton>
           </SidebarMenuItem>
