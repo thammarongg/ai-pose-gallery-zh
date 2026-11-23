@@ -20,9 +20,9 @@ const MIME: Record<string, string> = {
   '.txt': 'text/plain; charset=utf-8',
 }
 
-// 开发与预览时：
-// 1. 直接挂载仓库根目录下的 data/、thumbs/、img/，避免拷贝 6.8 GB 素材
-// 2. 提供 /api/proxy 同源转发接口，解决 DashScope (Qwen) / 火山方舟 (Doubao) 官方接口的浏览器 CORS 限制
+// During dev and preview:
+// 1. Serve data/, thumbs/, img/ straight from the repo root to avoid copying 6.8 GB of assets
+// 2. Provide a same-origin /api/proxy forwarder to work around browser CORS limits on the official DashScope (Qwen) / Volcengine Ark (Doubao) APIs
 function localAssetsAndProxyPlugin(): Plugin {
   const rootDir = import.meta.dirname
   const prefixes = ['/data/', '/thumbs/', '/img/', '/og-cover.jpg', '/robots.txt', '/sitemap.xml']
@@ -84,8 +84,8 @@ function localAssetsAndProxyPlugin(): Plugin {
   }
 }
 
-// 本地 ComfyUI 同源代理：浏览器请求 /comfy/* → ComfyUI（默认 Desktop 端口 8000）
-// 这样无需修改 ComfyUI 的 --enable-cors-header 白名单。可用环境变量 COMFYUI_URL 指定其他地址。
+// Same-origin proxy for local ComfyUI: browser requests /comfy/* -> ComfyUI (Desktop default port 8000)
+// This avoids changing ComfyUI's --enable-cors-header allowlist. Set the COMFYUI_URL env var to use another address.
 const COMFYUI_URL = process.env.COMFYUI_URL || 'http://127.0.0.1:8000'
 const comfyProxy = {
   '/comfy': {
@@ -94,7 +94,7 @@ const comfyProxy = {
     ws: true,
     rewrite: (p: string) => p.replace(/^\/comfy/, '') || '/',
     configure: (proxy: any) => {
-      // ComfyUI 对带 Origin 的跨源请求做校验，代理转发时去掉浏览器 Origin，按同源请求处理
+      // ComfyUI validates cross-origin requests that carry an Origin header; strip the browser Origin when proxying so it is treated as same-origin
       proxy.on('proxyReq', (proxyReq: any) => proxyReq.removeHeader('origin'))
       proxy.on('proxyReqWs', (proxyReq: any) => proxyReq.removeHeader('origin'))
     },

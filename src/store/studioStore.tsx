@@ -73,7 +73,7 @@ interface StudioContextValue {
   poseDepthMode: boolean
   setPoseDepthMode: (val: boolean) => void
   toggleRecipePoseDepth: () => void
-  // 全局持久化的合成台状态（切换页面不丢失、不断开请求）
+  // Globally persisted studio state (survives page switches without dropping requests)
   customPrompt: string | null
   setCustomPrompt: (val: string | null) => void
   previewUrl: string
@@ -164,7 +164,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   const randomContext = useRef({ recipe, safeMode, poseDepthMode })
   useEffect(() => { randomContext.current = { recipe, safeMode, poseDepthMode } }, [recipe, safeMode, poseDepthMode])
 
-  // 提升到根部 Provider 的生成状态，路由切换不会卸载或中断
+  // Generation state lifted into the root Provider, so route changes never unmount or interrupt it
   const [customPrompt, setCustomPrompt] = useState<string | null>(null)
   const [previewUrl, setPreviewUrl] = useState<string>(() => {
     try {
@@ -187,7 +187,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   const historyWrites = useRef<Promise<void>>(Promise.resolve())
   const [idbHydrated, setIdbHydrated] = useState(false)
 
-  // 从 IndexedDB 异步恢复大容量历史记录与含附图的配方
+  // Asynchronously restore the large history and recipes with attached images from IndexedDB
   useEffect(() => {
     let active = true
     Promise.all([
@@ -218,7 +218,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       activeTaskRef.current = restoredTask
       setActiveTask(restoredTask)
       setIdbHydrated(true)
-    }).catch(() => { if (active) toast.error('无法读取浏览器存储，已暂停生成以保护待确认任务；请恢复存储后刷新') })
+    }).catch(() => { if (active) toast.error('Cannot read browser storage. Generation is paused to protect unconfirmed tasks; restore storage access and refresh') })
     return () => {
       active = false
     }
@@ -226,9 +226,9 @@ export function StudioProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!idbHydrated) return
-    void idbWrite(RECIPE_KEY, recipe).catch(() => toast.error('配方保存失败，请检查浏览器存储空间'))
+    void idbWrite(RECIPE_KEY, recipe).catch(() => toast.error('Failed to save the recipe; check your browser storage space'))
     try {
-      // 上传图片和附图完整保存在 IndexedDB，轻量备份不包含它们。
+      // Uploaded and attached images are stored in full in IndexedDB; the lightweight backup leaves them out.
       localStorage.setItem(
         RECIPE_KEY,
         JSON.stringify(recipeBackup(recipe))
@@ -260,7 +260,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   const confirmUnlockNsfw = () => {
     setSafeMode(false)
     setAgeGateOpen(false)
-    toast.success('已解锁 18+ 完整图库模式')
+    toast.success('Full 18+ gallery mode unlocked')
     const cb = pendingUnlockCbRef.current
     pendingUnlockCbRef.current = null
     cb?.()
@@ -271,7 +271,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       requestUnlockNsfw()
     } else {
       setSafeMode(true)
-      toast.success('已开启安全模式（已隐藏 18+ 敏感分类）')
+      toast.success('Safe mode on (18+ sensitive categories hidden)')
     }
   }
 
@@ -290,37 +290,37 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   const toggleRecipePoseDepth = () => {
     const next = !(recipe.pose?.useDepth ?? poseDepthMode)
     setPoseDepthMode(next)
-    toast.success(next ? '已切换姿势图为：深度图 (Depth)' : '已切换姿势图为：素体白模')
+    toast.success(next ? 'Pose image switched to: depth map' : 'Pose image switched to: plain mannequin')
   }
 
   const togglePortrait = (item: PortraitItem) => {
     const remove = recipe.portrait?.id === item.id
     setRecipe((r) => ({ ...r, portrait: remove ? null : item }))
-    toast.success(remove ? '已移除人像' : `已选人像：${item.发型名称}`)
+    toast.success(remove ? 'Portrait removed' : `Portrait selected: ${item.发型名称}`)
   }
   const toggleCostume = (item: CostumeItem) => {
     const remove = recipe.costume?.id === item.id && (recipe.costume.selectedView || 'front') === (item.selectedView || 'front')
     setRecipe((r) => ({ ...r, costume: remove ? null : item }))
-    toast.success(remove ? '已移除服装' : `已选服装：${item.服装名称}`)
+    toast.success(remove ? 'Costume removed' : `Costume selected: ${item.服装名称}`)
   }
   const togglePose = (item: PoseItem) => {
     const useDepth = item.source === 'upload' ? false : (item.useDepth ?? poseDepthMode)
     const remove = recipe.pose?.id === item.id && Boolean(recipe.pose?.useDepth) === useDepth
     setRecipe((r) => ({ ...r, pose: remove ? null : { ...item, useDepth } }))
-    toast.success(remove ? '已移除姿势' : `已选姿势：${item.姿势名称}（${item.角度}${useDepth ? ' · 深度图' : ''}）`)
+    toast.success(remove ? 'Pose removed' : `Pose selected: ${item.姿势名称} (${item.角度}${useDepth ? ' · depth map' : ''})`)
   }
 
   const addExtraImage = (item: { name: string; url: string }) => {
     const newImg: ExtraReferenceImage = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      name: item.name || '附加参考',
+      name: item.name || 'Extra reference',
       url: item.url,
     }
     setRecipe((r) => ({
       ...r,
       extraImages: [...(r.extraImages || []), newImg],
     }))
-    toast.success('已添加附加参考图')
+    toast.success('Extra reference image added')
   }
 
   const removeExtraImage = (id: string) => {
@@ -355,7 +355,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     const workflow = parseParameterWorkflow(cp.workflowJson)
     const mapped = [cp.portraitNodeId, cp.costumeNodeId, cp.poseNodeId, cp.stitchedNodeId]
     const ids = new Set(Object.entries(workflow || {}).filter(([id, node]) => !mapped.includes(id) && typeof node.inputs.image === 'string').map(([id]) => id))
-    // IndexedDB 恢复与工作流变更同步时清理失效映射。
+    // Clear stale mappings when the IndexedDB restore and workflow changes sync up.
     // oxlint-disable-next-line react/set-state-in-effect
     setRecipe((r) => {
       const entries = Object.entries(r.workflowImages || {})
@@ -367,7 +367,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
 
   const clearRecipe = () => {
     setRecipe({ portrait: null, costume: null, pose: null, extraImages: [] })
-    toast.success('已清空配方')
+    toast.success('Recipe cleared')
   }
 
   const randomizeRecipe = (pools: { portraits?: PortraitItem[]; costumes?: CostumeItem[]; poses?: PoseItem[] }) => {
@@ -387,13 +387,13 @@ export function StudioProvider({ children }: { children: ReactNode }) {
         ? { ...posePool[Math.floor(Math.random() * posePool.length)], useDepth: poseDepthMode }
         : prev.pose,
     }))
-    toast.success(safeMode ? '已随机抽取一套角色配方（安全模式）' : '已随机抽取一套角色配方')
+    toast.success(safeMode ? 'Random character recipe drawn (safe mode)' : 'Random character recipe drawn')
   }
 
   const randomizeSlot = (slot: ReferenceSlot, scope: RandomScope, pools: ReferencePools, expectedId?: string | null) => {
     const current = randomContext.current
     if (expectedId !== undefined && (current.recipe[slot]?.id ?? null) !== expectedId) {
-      toast.info('参考已更改，本次换样已取消')
+      toast.info('The references changed, so this swap was canceled')
       return
     }
     const next = randomSlot(current.recipe, slot, scope, {
@@ -402,11 +402,11 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       poses: (pools.poses || []).filter((item) => !current.safeMode || !isNsfwPose(item)),
     }, current.poseDepthMode)
     if (!next) {
-      toast.info(scope === 'similar' ? '没有其他同类素材，可切到“全部”再试' : '没有其他可用素材')
+      toast.info(scope === 'similar' ? 'No other similar items; switch to "All" and try again' : 'No other items available')
       return
     }
     setRecipe((previous) => ({ ...previous, [slot]: next[slot] }))
-    toast.success(`已更换${{ portrait: '人像', costume: '服装', pose: '姿势' }[slot]}，其他参考保持不变`)
+    toast.success(`${{ portrait: 'Portrait', costume: 'Costume', pose: 'Pose' }[slot]} swapped; other references unchanged`)
   }
 
   const updateApiConfig = (patch: Partial<ApiConfig>) => {
@@ -468,22 +468,22 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     return write
   }
   const addHistory = (item: Omit<GenerationHistoryItem, 'id' | 'createdAt'>) => {
-    void persistHistory((current) => [{ ...item, id: crypto.randomUUID(), createdAt: Date.now() }, ...current].slice(0, 30)).catch(() => toast.error('历史记录保存失败'))
+    void persistHistory((current) => [{ ...item, id: crypto.randomUUID(), createdAt: Date.now() }, ...current].slice(0, 30)).catch(() => toast.error('Failed to save history'))
   }
   const removeHistoryItem = (id: string) => {
-    void persistHistory((current) => current.filter((x) => x.id !== id)).then(() => toast.success('已删除该条记录')).catch(() => toast.error('删除失败'))
+    void persistHistory((current) => current.filter((x) => x.id !== id)).then(() => toast.success('Entry deleted')).catch(() => toast.error('Delete failed'))
   }
   const clearHistory = () => {
-    void persistHistory(() => []).then(() => { localStorage.removeItem(HISTORY_KEY); toast.success('已清空记录') }).catch(() => toast.error('清空记录失败'))
+    void persistHistory(() => []).then(() => { localStorage.removeItem(HISTORY_KEY); toast.success('History cleared') }).catch(() => toast.error('Failed to clear history'))
   }
 
   const refreshStitchPreview = async () => {
     try {
       const url = await stitchRecipeCanvas(recipe)
       setPreviewUrl(url)
-      toast.success('已合成参考拼图')
+      toast.success('Reference collage created')
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : '拼图失败')
+      toast.error(e instanceof Error ? e.message : 'Collage failed')
     }
   }
 
@@ -504,7 +504,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     })
     signal.throwIfAborted()
     await saveActive(null)
-    toast.success('角色图已完成并保存')
+    toast.success('Character image finished and saved')
   }
   const resumeGeneration = async () => {
     const record = activeTaskRef.current
@@ -522,8 +522,8 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       controller.signal.throwIfAborted()
       await completeGeneration(result, record, controller.signal)
     } catch (e) {
-      if (e instanceof PixAiRejectedError || e instanceof PixAiTerminalError || e instanceof ComfySubmissionRejectedError || (e instanceof ComfyTaskError && e.reason === 'failed')) { try { await saveActive(null) } catch { toast.error('任务记录清除失败') } }
-      if (!controller.signal.aborted) setGenerationError(e instanceof Error ? e.message : '无法确认任务状态，记录已保留')
+      if (e instanceof PixAiRejectedError || e instanceof PixAiTerminalError || e instanceof ComfySubmissionRejectedError || (e instanceof ComfyTaskError && e.reason === 'failed')) { try { await saveActive(null) } catch { toast.error('Failed to clear the task record') } }
+      if (!controller.signal.aborted) setGenerationError(e instanceof Error ? e.message : 'Cannot confirm the task status; the record is kept')
     }
     finally { isGeneratingRef.current = false; setIsGenerating(false) }
   }
@@ -531,26 +531,26 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     trackingRef.current?.abort()
     const record = activeTaskRef.current
     if (!record) return
-    try { await saveActive({ ...record, paused: true }); setGenerationError('已暂停本地跟踪，任务记录已保留；服务器任务继续执行') }
-    catch { toast.error('暂停状态保存失败，原任务记录仍保留') }
+    try { await saveActive({ ...record, paused: true }); setGenerationError('Local tracking paused and the task record is kept; the server task keeps running') }
+    catch { toast.error('Failed to save the paused state; the original task record is still kept') }
   }
   const abandonTask = async () => {
     if (isGeneratingRef.current) return
-    if (!window.confirm('放弃本地恢复记录？这不会取消服务器任务，重新生成可能再次扣除额度。')) return
-    try { await saveActive(null); setGenerationError('已放弃本地记录；服务器任务可能仍在执行') }
-    catch { toast.error('任务记录清除失败') }
+    if (!window.confirm('Discard the local recovery record? This does not cancel the server task, and generating again may charge credits again.')) return
+    try { await saveActive(null); setGenerationError('Local record discarded; the server task may still be running') }
+    catch { toast.error('Failed to clear the task record') }
   }
   const recoverPixAiTask = async (taskId: string) => {
     const record = activeTaskRef.current
     if (!record || record.task || record.provider !== 'pixai' || isGeneratingRef.current) return
-    if (!/^[a-zA-Z0-9_-]+$/.test(taskId.trim())) { toast.error('任务编号格式无效'); return }
+    if (!/^[a-zA-Z0-9_-]+$/.test(taskId.trim())) { toast.error('Invalid task ID format'); return }
     try {
       await saveActive({ ...record, unknown: false, task: { provider: 'pixai', taskId: taskId.trim(), baseUrl: record.baseUrl || PROVIDER_META.pixai.defaultBaseUrl, model: record.snapshot?.models.pixai?.model || PIXAI_MODEL, submittedAt: Date.now(), useProxy: true } })
       await resumeGeneration()
-    } catch { toast.error('恢复记录保存失败') }
+    } catch { toast.error('Failed to save the recovery record') }
   }
   const resumeOnActivation = useEffectEvent(() => { void resumeGeneration() })
-  // 刷新、重新激活与恢复联网只查询已有任务，不重新提交。
+  // Refresh, reactivation, and coming back online only query existing tasks; they never resubmit.
   useEffect(() => {
     if (!idbHydrated) return
     const resume = () => {
@@ -564,11 +564,11 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   useEffect(() => () => trackingRef.current?.abort(), [])
   const startGeneration = async (overridePrompt?: string) => {
     if (!idbHydrated || isGeneratingRef.current) return
-    if (activeTaskRef.current) { toast.error('存在待确认任务，请先恢复或明确放弃记录'); return }
+    if (activeTaskRef.current) { toast.error('A task is awaiting confirmation; resume it or explicitly discard its record first'); return }
     const configSnapshot = apiConfig
     const recipeSnapshot = apiConfig.activeProvider === 'pixai' ? { ...recipe, workflowImages: {}, workflowImagesIdentity: undefined } : recipe
     const finalPrompt = overridePrompt ?? customPrompt ?? buildRecipePrompt(recipeSnapshot, configSnapshot.stylePreset, configSnapshot.activeProvider === 'comfyui' && recipeSnapshot.workflowImagesIdentity === workflowIdentity(configSnapshot.comfyuiParams.workflowJson) ? Object.values(recipeSnapshot.workflowImages || {}) : [])
-    let record: ActiveTask = { provider: configSnapshot.activeProvider, baseUrl: configSnapshot.providers[configSnapshot.activeProvider].baseUrl, prompt: finalPrompt, summary: [recipeSnapshot.portrait?.发型名称, recipeSnapshot.costume?.服装名称, recipeSnapshot.pose?.姿势名称].filter(Boolean).join(' + ') || '自定义合成' }
+    let record: ActiveTask = { provider: configSnapshot.activeProvider, baseUrl: configSnapshot.providers[configSnapshot.activeProvider].baseUrl, prompt: finalPrompt, summary: [recipeSnapshot.portrait?.发型名称, recipeSnapshot.costume?.服装名称, recipeSnapshot.pose?.姿势名称].filter(Boolean).join(' + ') || 'Custom composite' }
     isGeneratingRef.current = true
     setIsGenerating(true)
     setGeneratingModel(PROVIDER_META[configSnapshot.activeProvider].models.find((model) => model.value === configSnapshot.providers[configSnapshot.activeProvider].model)?.label || PROVIDER_META[configSnapshot.activeProvider].shortName)
@@ -602,9 +602,9 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       if (controller.signal.aborted) return
       if (e instanceof PixAiRejectedError || e instanceof PixAiTerminalError || e instanceof ComfySubmissionRejectedError || (e instanceof ComfyTaskError && e.reason === 'failed')) {
-        try { await saveActive(null) } catch { toast.error('任务失败记录未能清除，请放弃记录后重试') }
+        try { await saveActive(null) } catch { toast.error('Could not clear the failed task record; discard the record and try again') }
       }
-      const msg = e instanceof Error ? e.message : '调用失败'
+      const msg = e instanceof Error ? e.message : 'Request failed'
       setGenerationError(msg)
       toast.error(msg.split('\n')[0])
     } finally { isGeneratingRef.current = false; setIsGenerating(false) }
@@ -666,20 +666,20 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       <AlertDialog open={ageGateOpen} onOpenChange={setAgeGateOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>🔞 年龄确认与免责声明（NSFW 18+）</AlertDialogTitle>
+            <AlertDialogTitle>🔞 Age confirmation and disclaimer (NSFW 18+)</AlertDialogTitle>
             <AlertDialogDescription className="space-y-2 text-left leading-relaxed">
               <span className="block">
-                关闭「安全模式 (SFW)」后，图库将显示包含成人向艺术参考的敏感分类：
+                Turning off "Safe mode (SFW)" shows sensitive categories in the gallery that contain adult-oriented art references:
               </span>
               <span className="block rounded-lg bg-muted p-2.5 text-xs text-foreground">
-                • <strong>动作姿势库</strong>：全身单人・性感系（399 张）、双人缠绵（275 张）
-                <br />• <strong>服装穿搭库</strong>：内衣・睡衣（199 套）、性感穿搭（140 套）
+                • <strong>Pose library</strong>: 全身单人・性感系 (full-body solo · sexy, 399 images), 双人缠绵 (intimate duo, 275 images)
+                <br />• <strong>Costume library</strong>: 内衣・睡衣 (lingerie · sleepwear, 199 outfits), 性感穿搭 (sexy outfits, 140 outfits)
               </span>
               <span className="block text-xs">
-                <strong>免责声明</strong>：
-                <br />1. <strong>年龄限制</strong>：未满 18 周岁的未成年人严禁关闭安全模式或浏览上述敏感分类。
-                <br />2. <strong>来源说明</strong>：原有图鉴素材来自 ギア（@giaaibusi）；二次元服装来自 たき AI · CharaDB，适用独立来源条件，禁止真人、未成年人用途及图片再分发，首次使用须确认。
-                <br />3. <strong>合法使用</strong>：本工具与素材<strong>仅供 AI 绘画学习与合法艺术创作使用，严禁用于任何违法违规、色情传播或侵害他人肖像权（如未经授权的真人换脸）等用途</strong>，使用者须自行承担一切法律责任。
+                <strong>Disclaimer</strong>:
+                <br />1. <strong>Age restriction</strong>: minors under 18 are strictly prohibited from turning off safe mode or browsing the sensitive categories above.
+                <br />2. <strong>Sources</strong>: the original reference assets come from ギア (@giaaibusi); the anime costumes come from たき AI · CharaDB under separate source terms, which prohibit use with real people or minors and redistribution of the images, and must be accepted on first use.
+                <br />3. <strong>Lawful use</strong>: this tool and its assets are <strong>only for AI art learning and lawful artistic creation, and must never be used for anything illegal, for distributing pornography, or for infringing anyone's portrait rights (such as unauthorized face swaps of real people)</strong>. Users bear full legal responsibility for their use.
               </span>
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -689,10 +689,10 @@ export function StudioProvider({ children }: { children: ReactNode }) {
                 pendingUnlockCbRef.current = null
               }}
             >
-              保持安全模式
+              Keep safe mode
             </AlertDialogCancel>
             <AlertDialogAction onClick={confirmUnlockNsfw}>
-              我已年满 18 岁并同意免责声明
+              I am 18 or older and accept the disclaimer
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

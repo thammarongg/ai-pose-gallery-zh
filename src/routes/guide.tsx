@@ -4,77 +4,77 @@ import { PageHeader } from '@/components/common/PageHeader'
 import { Badge } from '@/components/ui/badge'
 
 export const Route = createFileRoute('/guide')({
-  staticData: { title: '使用指南与免责声明' },
+  staticData: { title: 'Guide & Disclaimer' },
   component: GuidePage,
 })
 
 function GuidePage() {
   return (
     <>
-      <PageHeader title="使用指南与免责声明" />
+      <PageHeader title="Guide & Disclaimer" />
 
-      <Section title="角色合成流程" className="@lg/section:grid-cols-3">
+      <Section title="Character Composition Workflow" className="@lg/section:grid-cols-3">
         <div className="rounded-2xl bg-background p-4">
-          <Badge>1. 人像</Badge>
-          <h3 className="mt-2 text-sm font-semibold">人像颜值库 (1,499)</h3>
+          <Badge>1. Portrait</Badge>
+          <h3 className="mt-2 text-sm font-semibold">Portrait Library (1,499)</h3>
           <p className="mt-1 text-xs text-muted-foreground">
-            挑选五官与发型参考，或在合成台直接上传自定义人像图，锁定角色面部特征。
+            Pick facial-feature and hairstyle references, or upload your own portrait in the studio to lock in the face of your character.
           </p>
         </div>
 
         <div className="rounded-2xl bg-background p-4">
-          <Badge>2. 服装</Badge>
-          <h3 className="mt-2 text-sm font-semibold">服装穿搭库 (3,224)</h3>
+          <Badge>2. Costume</Badge>
+          <h3 className="mt-2 text-sm font-semibold">Costume Library (3,224)</h3>
           <p className="mt-1 text-xs text-muted-foreground">
-            按全部 / 现实 / 二次元及来源、分类、标签挑选；含ギア写实 1,407 套、Shisei 中国历代 57 套（227 视角）、ギア动漫 1,320 套与 CharaDB 二次元 440 套。
+            Filter by All / Real-world / Anime, plus source, category, and tag. Includes 1,407 realistic sets by ギア, 57 historical Chinese sets from Shisei (227 views), 1,320 anime sets by ギア, and 440 anime sets from CharaDB.
           </p>
         </div>
 
         <div className="rounded-2xl bg-background p-4">
-          <Badge>3. 姿势 + 附图</Badge>
-          <h3 className="mt-2 text-sm font-semibold">动作姿势库 (1,439)</h3>
+          <Badge>3. Pose + Extras</Badge>
+          <h3 className="mt-2 text-sm font-semibold">Pose Library (1,439)</h3>
           <p className="mt-1 text-xs text-muted-foreground">
-            挑选 5 视角 3D 素体白模或深度图（Depth），结合云端 API 或本地 ComfyUI 一键生成角色立绘。
+            Pick a 3D mannequin render or depth map from 5 angles, then generate character art in one click with a cloud API or a local ComfyUI.
           </p>
         </div>
       </Section>
 
-      <Section title="免责声明与合规使用规范（必读）" className="@lg/section:grid-cols-1">
+      <Section title="Disclaimer & Acceptable Use (Required Reading)" className="@lg/section:grid-cols-1">
         <div className="space-y-2.5 rounded-2xl bg-background p-4 text-xs leading-relaxed text-muted-foreground">
           <p>
-            <strong className="text-foreground">1. 仅供学习与合法艺术创作（严禁违法）：</strong>
-            本项目（含网页工作台、本地 ComfyUI 插件与工作流模板）
-            <strong className="text-foreground">仅供个人学习、人体结构研究、插画构图参考与技术交流使用</strong>
-            。严禁使用本工具生成、制作或传播任何违反法律法规、淫秽色情、暴力违禁内容，严禁未经他人明确授权上传真实人物照片进行换脸或深伪合成（Deepfake）等侵犯他人肖像权、隐私权与名誉权的行为。
+            <strong className="text-foreground">1. For study and lawful artistic creation only (no illegal use):</strong>{' '}
+            This project (including the web workspace, the local ComfyUI plugin, and the workflow templates) is{' '}
+            <strong className="text-foreground">intended solely for personal study, anatomy research, illustration composition reference, and technical exchange</strong>
+            . Do not use this tool to generate, produce, or distribute any illegal, obscene, pornographic, or violent content. Uploading photos of real people without their explicit permission for face swaps or deepfakes, or otherwise infringing on the portrait, privacy, or reputation rights of others, is strictly prohibited.
           </p>
           <p>
-            <strong className="text-foreground">2. NSFW（18+）敏感内容提示：</strong>
-            图库中包含部分成人向 3D 素体姿势（全身单人・性感系、双人缠绵）与内衣/性感穿搭参考，旨在服务绘画与动作设计练习。系统默认开启「安全模式 (SFW)」屏蔽上述分类，
-            <strong className="text-rose-600 dark:text-rose-400">未满 18 周岁的未成年人严禁关闭安全模式或访问相关内容</strong>。
+            <strong className="text-foreground">2. NSFW (18+) content notice:</strong>{' '}
+            The gallery includes some adult-oriented 3D mannequin poses (solo full-body sexy and intimate couple poses) and lingerie and sexy outfit references, intended for drawing and motion-design practice. Safe mode (SFW) is on by default and hides these categories.{' '}
+            <strong className="text-rose-600 dark:text-rose-400">Minors under 18 must not turn off safe mode or access this content</strong>.
           </p>
           <p>
-            <strong className="text-foreground">3. 隐私保护与使用者责任归属：</strong>
-            本工作台为纯前端本地应用，所有 AI 生图请求均由使用者自行配置的云端 API Key 或使用者本机 ComfyUI 环境直接执行，平台不收集、不存储任何用户上传的图片或生成结果。
-            <strong className="text-foreground">因使用者违规使用或不当传播所产生的一切法律责任，均由使用者本人独立承担，与本项目及维护者无关。</strong>
+            <strong className="text-foreground">3. Privacy and user responsibility:</strong>{' '}
+            This workspace is a purely client-side app. Every AI image request runs directly through the cloud API key you configure or through ComfyUI on your own machine. The platform does not collect or store any images you upload or any generated results.{' '}
+            <strong className="text-foreground">Users bear sole legal responsibility for any misuse or improper distribution. The project and its maintainers accept no liability.</strong>
           </p>
         </div>
       </Section>
 
-      <Section title="数据来源与版权说明" className="@lg/section:grid-cols-1">
+      <Section title="Data Sources & Copyright" className="@lg/section:grid-cols-1">
         <div className="space-y-2.5 rounded-2xl bg-background p-4 text-xs leading-relaxed text-muted-foreground">
           <p>
-            <strong className="text-foreground">• 原作者版权归属：</strong>
-            本仓库原有姿势（<code>ai-pose-gallery.pages.dev</code>、<code>ai-pose-depth-gallery.pages.dev</code>）、现实服装（<code>ai-costume-gallery.pages.dev</code>）、人像（<code>ai-portrait-gallery.pages.dev</code>）参考图与原始元数据源自原作者{' '}
-            <strong className="text-foreground">ギア（@giaaibusi）</strong> 公开站点，著作权归原作者所有。本仓库仅为中文本地化翻译整理与前端工程学习存档，不对原始图片主张任何所有权。
+            <strong className="text-foreground">• Original copyright:</strong>{' '}
+            The original pose (<code>ai-pose-gallery.pages.dev</code>, <code>ai-pose-depth-gallery.pages.dev</code>), real-world costume (<code>ai-costume-gallery.pages.dev</code>), and portrait (<code>ai-portrait-gallery.pages.dev</code>) reference images and source metadata in this repository come from the public sites of the original author{' '}
+            <strong className="text-foreground">ギア (@giaaibusi)</strong>, who holds the copyright. This repository is only a localized compilation and a front-end engineering study archive, and claims no ownership of the original images.
           </p>
           <p>
-            <strong className="text-foreground">• 二次元服装来源：</strong>
-            440 套二次元服装源自 <a className="underline hover:text-foreground" href="https://charadb-2fi.pages.dev/" target="_blank" rel="noopener noreferrer">たき AI · CharaDB</a>（标签与名称遵循 CC0，图片从原站在线加载，仅供学习与生图参考，禁止用于真人/未成年人或将原图二次分发，详见 <a className="underline hover:text-foreground" href="https://github.com/taki-ttt/charadb/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">原作者说明</a>）。
+            <strong className="text-foreground">• Anime costume sources:</strong>{' '}
+            The 440 anime costumes come from <a className="underline hover:text-foreground" href="https://charadb-2fi.pages.dev/" target="_blank" rel="noopener noreferrer">たき AI · CharaDB</a> (tags and names are CC0; images load from the original site and are for study and image-generation reference only. Do not use them for real people or minors, and do not redistribute the original images. See the <a className="underline hover:text-foreground" href="https://github.com/taki-ttt/charadb/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">terms from the original author</a>).
           </p>
           <p>
-            <strong className="text-foreground">• 使用与分发限制：</strong>
-            人像库遵循 <strong className="text-emerald-600 dark:text-emerald-400">CC0 1.0 协议</strong>；原有姿势库与现实服装库免费供个人学习与 AI 生图参考使用，
-            <strong className="text-foreground">严禁将本图库原始图片打包转售或用于付费分发</strong>。
+            <strong className="text-foreground">• Usage and distribution limits:</strong>{' '}
+            The portrait library is licensed under <strong className="text-emerald-600 dark:text-emerald-400">CC0 1.0</strong>; the original pose and real-world costume libraries are free for personal study and AI image-generation reference.{' '}
+            <strong className="text-foreground">Repackaging, reselling, or distributing the original gallery images for a fee is strictly prohibited</strong>.
           </p>
         </div>
       </Section>

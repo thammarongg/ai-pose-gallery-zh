@@ -11,10 +11,10 @@ export function comparisonReferences(result: GenerationHistoryItem): ComparisonR
   const { recipe } = snapshot
   const refs: ComparisonReference[] = []
   const add = (id: string, label: string, url?: string) => { if (url) refs.push({ id, label, url: referenceImageUrl(url) }) }
-  if (recipe.portrait) add('portrait', `人像 · ${recipe.portrait.标题}`, recipe.portrait.原图 || recipe.portrait.缩略图)
-  if (recipe.costume) add('costume', `服装 · ${recipe.costume.服装名称}`, recipe.costume.原图 || recipe.costume.预览图 || recipe.costume.缩略图)
-  if (recipe.pose) add('pose', `姿势 · ${recipe.pose.姿势名称}${recipe.pose.useDepth ? '（深度图）' : ''}`, poseImagePath(recipe.pose))
-  recipe.extraImages?.forEach((image, i) => add(`extra:${i}`, `附加参考 · ${image.name}`, image.url))
+  if (recipe.portrait) add('portrait', `Portrait · ${recipe.portrait.标题}`, recipe.portrait.原图 || recipe.portrait.缩略图)
+  if (recipe.costume) add('costume', `Costume · ${recipe.costume.服装名称}`, recipe.costume.原图 || recipe.costume.预览图 || recipe.costume.缩略图)
+  if (recipe.pose) add('pose', `Pose · ${recipe.pose.姿势名称}${recipe.pose.useDepth ? ' (depth map)' : ''}`, poseImagePath(recipe.pose))
+  recipe.extraImages?.forEach((image, i) => add(`extra:${i}`, `Extra reference · ${image.name}`, image.url))
   const cp = snapshot.settings?.comfyuiParams
   const submitted = snapshot.submittedWorkflowJson && parseParameterWorkflow(snapshot.submittedWorkflowJson)
   const original = cp && parseParameterWorkflow(cp.workflowJson)
@@ -25,7 +25,7 @@ export function comparisonReferences(result: GenerationHistoryItem): ComparisonR
     for (const [nodeId, image] of Object.entries(recipe.workflowImages || {})) {
       const node = submitted[nodeId]
       if (mapped.includes(nodeId) || !node || node.class_type !== original[nodeId]?.class_type || typeof node.inputs.image !== 'string' || !node.inputs.image.trim() || node.inputs.image === '无') continue
-      add(`workflow:${nodeId}`, `工作流参考 · ${image.name}`, image.url)
+      add(`workflow:${nodeId}`, `Workflow reference · ${image.name}`, image.url)
     }
   }
   return refs

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""并发下载 POSE + COSTUME + PORTRAIT 三个站点的全部图片（断点续传、失败重试）。
+"""Download every image from the POSE + COSTUME + PORTRAIT sites concurrently (resumable, with retries).
 
-用法（在仓库根目录）:
+Usage (from the repo root):
     python3 scripts/download.py
     WORKERS=64 python3 scripts/download.py
-    DATASET=costume python3 scripts/download.py   # 仅下载指定数据集 (pose|costume|portrait|all)
+    DATASET=costume python3 scripts/download.py   # download only the given dataset (pose|costume|portrait|all)
 """
 import json
 import os
@@ -89,7 +89,7 @@ if DATASET in ("all", "portrait"):
                     PORTRAIT_BASE,
                 ))
 
-# 先下载缩略图与预览图，再下载体积较大的原寸 PNG
+# Download thumbnails and previews first, then the larger full-size PNGs
 tasks = list(dict.fromkeys(tasks_fast + tasks_full))
 
 
@@ -120,7 +120,7 @@ t0 = time.time()
 ok = skip = fail = 0
 fails = []
 total_bytes = 0
-print(f"启动下载任务: 共 {len(tasks)} 个文件 (WORKERS={WORKERS}, DATASET={DATASET})", flush=True)
+print(f"Starting downloads: {len(tasks)} files (WORKERS={WORKERS}, DATASET={DATASET})", flush=True)
 with ThreadPoolExecutor(max_workers=WORKERS) as ex:
     futs = [ex.submit(fetch, u, p, ref) for u, p, ref in tasks]
     for i, fut in enumerate(as_completed(futs), 1):

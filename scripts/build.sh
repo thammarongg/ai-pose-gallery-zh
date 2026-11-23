@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 构建 Cloudflare Pages 需要的发布目录 dist/（React + Vite + 静态图片数据）。
+# Build the dist/ publish directory that Cloudflare Pages needs (React + Vite + static image data).
 set -euo pipefail
 
 cd "$(dirname "$0")/.."

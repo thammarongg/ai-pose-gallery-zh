@@ -36,7 +36,7 @@ export const PROVIDER_META: Record<
       { value: 'gemini-3-pro-image-preview', label: 'gemini-3-pro-image-preview' },
       { value: 'gemini-2.5-flash-image', label: 'gemini-2.5-flash-image' },
       { value: 'gemini-2.5-flash-image-preview', label: 'gemini-2.5-flash-image-preview' },
-      { value: 'custom', label: '自定义模型 ID' },
+      { value: 'custom', label: 'Custom model ID' },
     ],
   },
   gpt: {
@@ -54,12 +54,12 @@ export const PROVIDER_META: Record<
       { value: 'gpt-image-2', label: 'gpt-image-2' },
       { value: 'gpt-image-1.5', label: 'gpt-image-1.5' },
       { value: 'gpt-image-1', label: 'gpt-image-1' },
-      { value: 'custom', label: '自定义模型 ID' },
+      { value: 'custom', label: 'Custom model ID' },
     ],
   },
   qwen: {
     id: 'qwen',
-    name: '阿里云百炼 Qwen',
+    name: 'Alibaba Cloud Model Studio Qwen',
     shortName: 'Qwen',
     defaultBaseUrl: 'https://dashscope.aliyuncs.com',
     docUrl: 'https://help.aliyun.com/zh/model-studio/qwen-image-edit-api',
@@ -69,12 +69,12 @@ export const PROVIDER_META: Record<
       { value: 'qwen-image-2.1-turbo', label: 'qwen-image-2.1-turbo' },
       { value: 'qwen-image-2.0-pro', label: 'qwen-image-2.0-pro' },
       { value: 'qwen-image-edit-plus', label: 'qwen-image-edit-plus' },
-      { value: 'custom', label: '自定义模型 ID' },
+      { value: 'custom', label: 'Custom model ID' },
     ],
   },
   doubao: {
     id: 'doubao',
-    name: '字节火山方舟 Doubao',
+    name: 'ByteDance Volcano Ark Doubao',
     shortName: 'Doubao',
     defaultBaseUrl: 'https://ark.cn-beijing.volces.com',
     docUrl: 'https://www.volcengine.com/docs/82379/1541523',
@@ -84,7 +84,7 @@ export const PROVIDER_META: Record<
       { value: 'doubao-seedream-4-5-251128', label: 'doubao-seedream-4-5-251128' },
       { value: 'doubao-seedream-4-0-250828', label: 'doubao-seedream-4-0-250828' },
       { value: 'doubao-seededit-3-0-i2i-250628', label: 'doubao-seededit-3-0-i2i-250628' },
-      { value: 'custom', label: '自定义模型 ID / Endpoint' },
+      { value: 'custom', label: 'Custom model ID / Endpoint' },
     ],
   },
   pixai: {
@@ -95,71 +95,71 @@ export const PROVIDER_META: Record<
   },
   comfyui: {
     id: 'comfyui',
-    name: '本地 ComfyUI',
+    name: 'Local ComfyUI',
     shortName: 'ComfyUI',
-    // 本地开发时走 /comfy 同源代理；线上站点直连 ComfyUI Desktop 默认端口 8000
+    // Local dev goes through the same-origin /comfy proxy; the live site connects directly to ComfyUI Desktop's default port 8000
     defaultBaseUrl: defaultComfyBaseUrl(),
     docUrl: 'https://docs.comfy.org/essentials/comfyui_server',
     models: [
-      { value: 'qwen_image_edit_2509', label: 'qwen_image_edit_2509（由工作流决定）' },
-      { value: 'custom', label: '自定义名称（仅用于记录显示）' },
+      { value: 'qwen_image_edit_2509', label: 'qwen_image_edit_2509 (set by the workflow)' },
+      { value: 'custom', label: 'Custom name (for history display only)' },
     ],
   },
 }
 
 export const STYLE_PRESETS: Record<string, { label: string; prompt: string }> = {
   none: {
-    label: '无预设（跟随参考图）',
+    label: 'No preset (follow the references)',
     prompt: '',
   },
   realistic: {
-    label: '写实人像写真',
-    prompt: '写实商业摄影级质感，85mm 人像镜头，自然柔和光影，真实肌肤纹理与织物细节，8k 高清画质。',
+    label: 'Realistic portrait photo',
+    prompt: 'Realistic commercial-photography quality, 85mm portrait lens, soft natural lighting, true-to-life skin texture and fabric detail, 8K high definition.',
   },
   fashion: {
-    label: '日韩杂志画报',
-    prompt: '日韩时尚穿搭杂志画报风格，干净极简摄影棚背景，高级色调，突出人物颜值与服装剪裁。',
+    label: 'Japanese/Korean fashion magazine',
+    prompt: 'Japanese/Korean fashion magazine editorial style, clean minimalist studio background, refined color palette, highlighting the model\'s looks and the cut of the outfit.',
   },
   film: {
-    label: '复古胶片写真',
-    prompt: '35mm 富士胶片摄影质感，轻微胶片颗粒，柔和复古暖调，自然街拍光影与电影呼吸感。',
+    label: 'Vintage film photo',
+    prompt: '35mm Fujifilm film look, subtle film grain, soft warm vintage tones, natural street-photography lighting with a cinematic feel.',
   },
   semi_real: {
-    label: '2.5D 游戏原画立绘',
-    prompt: '2.5D 半写实高精度游戏角色原画，唯美厚涂光影，精致五官与华丽布料金属质感。',
+    label: '2.5D game character art',
+    prompt: '2.5D semi-realistic, high-detail game character art, beautiful painterly lighting, refined facial features and rich fabric and metal textures.',
   },
   anime: {
-    label: '日系二次元插画',
-    prompt: '日系精致二次元插画风格，细腻赛璐璐与厚涂光影过渡，动漫角色立绘质感，色彩通透干净。',
+    label: 'Japanese anime illustration',
+    prompt: 'Refined Japanese anime illustration style, smooth blend of cel shading and painterly lighting, anime character art quality, clear and clean colors.',
   },
   cel_anime: {
-    label: '新海诚感动画电影',
-    prompt: '动画电影级画面质感，清澈高饱和光影，细腻体积光与发丝高光，干净唯美的动漫色彩。',
+    label: 'Makoto Shinkai-style anime film',
+    prompt: 'Animated-feature-film image quality, clear high-saturation lighting, delicate volumetric light and hair highlights, clean and beautiful anime colors.',
   },
   manga: {
-    label: '日式黑白漫画网点',
-    prompt: '日本黑白漫画原稿风格，利落精准的G笔线稿，细腻漫画网点纸阴影与层次对比。',
+    label: 'Japanese B&W manga screentone',
+    prompt: 'Japanese black-and-white manga manuscript style, crisp and precise G-pen line art, fine screentone shading with layered contrast.',
   },
   render3d: {
-    label: '3D 次世代角色渲染',
-    prompt: 'Unreal Engine 5 / Octane Render 次世代 3D 角色渲染，细腻次表面散射肌肤材质，电影级布光。',
+    label: '3D next-gen character render',
+    prompt: 'Unreal Engine 5 / Octane Render next-gen 3D character render, detailed subsurface-scattering skin material, cinematic lighting.',
   },
   chibi_box: {
-    label: '3D 潮玩手办质感',
-    prompt: '高品质 PVC 涂装完成品手办质感，柔和摄影棚柔光箱布光，精致材质高光与微距景深。',
+    label: '3D collectible figure',
+    prompt: 'High-quality finished, painted PVC figure look, soft studio softbox lighting, refined material highlights and macro depth of field.',
   },
   cyberpunk: {
-    label: '赛博朋克霓虹',
-    prompt: '赛博朋克科幻视觉风格，雨夜霓虹冷暖双色轮廓光，未来感材质反光与电影级氛围。',
+    label: 'Cyberpunk neon',
+    prompt: 'Cyberpunk sci-fi visual style, rainy-night neon rim lighting in warm and cool tones, futuristic reflective materials, cinematic atmosphere.',
   },
   concept_sheet: {
-    label: '角色设定集立绘（纯白底）',
-    prompt: '标准角色设定集全身立绘，纯白干净无杂物背景，均匀漫反射布光，清晰展示全身服装结构与配饰细节。',
+    label: 'Character sheet (plain white background)',
+    prompt: 'Standard full-body character sheet art, clean plain white background with no clutter, even diffuse lighting, clearly showing the full outfit structure and accessory details.',
   },
 }
 
-// 按实际传入模型的图片顺序动态生成「图1 / 图2 / 图3...」明确指代，支持附加上传图片
-// 用自然语言逐项描述（人物 / 服装 / 姿势），实测比堆砌要点更能让多图编辑模型还原服装、避免照搬人体模型线条
+// Build explicit "Image 1 / Image 2 / Image 3..." references from the actual order images are sent to the model; supports extra uploaded images
+// Describing each item (person / outfit / pose) in natural language works better in practice than stacking bullet keywords: multi-image edit models reproduce the outfit more faithfully and stop copying mannequin lines
 const PHOTO_STYLES = new Set(['realistic', 'fashion', 'film'])
 
 export function buildRecipePrompt(recipe: RecipeState, stylePreset = 'realistic', workflowImages: ExtraReferenceImage[] = []): string {
@@ -171,7 +171,7 @@ export function buildRecipePrompt(recipe: RecipeState, stylePreset = 'realistic'
   let costumeIdx = 0
 
   workflowImages.filter((image) => image.role === 'character_sheet').forEach(() => {
-    clauses.push('• 角色设定参考：提供的设定集展示同一角色的多个视角与细节，不是多个不同人物。保持角色的脸型、五官、发型、发色、肤色及服装配饰一致；只把它作为角色参考，成品布局遵循当前工作流的输出设置。')
+    clauses.push('• Character sheet reference: the provided sheet shows multiple views and details of the same character, not several different people. Keep the character\'s face shape, facial features, hairstyle, hair color, skin tone, outfit, and accessories consistent; use it only as a character reference, and follow the current workflow\'s output settings for the final layout.')
     idx++
   })
 
@@ -180,12 +180,12 @@ export function buildRecipePrompt(recipe: RecipeState, stylePreset = 'realistic'
       recipe.portrait.发型名称 && recipe.portrait.发型名称 !== '标准基础款'
         ? recipe.portrait.标题
         : recipe.portrait.发长
-    const skin = '人物的肤色必须与图一人物一致，所有裸露皮肤（包括服装镂空处露出的皮肤）必须与脸部肤色统一，统一后的肤色与质感按风格要求呈现。'
-    const outfit = recipe.costume ? '' : '保留图1人物原有可见服装与配饰，不复制姿势参考图的服装或白模外观。'
+    const skin = 'The person\'s skin tone must match the person in Image 1, and all exposed skin (including skin showing through cutouts in the outfit) must match the skin tone of the face; render the unified skin tone and texture according to the style requirements.'
+    const outfit = recipe.costume ? '' : ' Keep the clothing and accessories visibly worn by the person in Image 1, and do not copy the clothing or mannequin look from the pose reference.'
     clauses.push(
       recipe.portrait.source === 'upload'
-        ? `• 人物：图${idx}中的人物，保持其脸型、五官、发型和发色一致。${skin}${outfit}`
-        : `• 人物：图${idx}中的人物，保持其脸型、五官、发型（${hairDesc}）和发色一致。${skin}${outfit}`
+        ? `• Person: the person in Image ${idx}; keep their face shape, facial features, hairstyle, and hair color consistent. ${skin}${outfit}`
+        : `• Person: the person in Image ${idx}; keep their face shape, facial features, hairstyle (${hairDesc}), and hair color consistent. ${skin}${outfit}`
     )
     idx++
   }
@@ -193,56 +193,56 @@ export function buildRecipePrompt(recipe: RecipeState, stylePreset = 'realistic'
     costumeIdx = idx
     clauses.push(
       recipe.costume.source === 'upload'
-        ? `• 服装：让人物穿上图${idx}中展示的整套服装和配饰，每件单品的颜色、款式、面料与配饰都以图${idx}为准。`
-        : `• 服装：让人物穿上图${idx}中展示的整套服装和配饰（参考名称：${recipe.costume.服装名称}），每件单品的颜色、款式、面料与配饰都以图${idx}为准，名称仅作辅助说明。`
+        ? `• Outfit: dress the person in the complete outfit and accessories shown in Image ${idx}; the color, style, fabric, and accessories of every item follow Image ${idx}.`
+        : `• Outfit: dress the person in the complete outfit and accessories shown in Image ${idx} (reference name: ${recipe.costume.服装名称}); the color, style, fabric, and accessories of every item follow Image ${idx}, and the name is only a supporting hint.`
     )
     idx++
   }
   if (recipe.pose) {
-    const wear = costumeIdx ? `，穿着图${costumeIdx}的服装` : ''
+    const wear = costumeIdx ? `, and the person wears the outfit from Image ${costumeIdx}` : ''
     const body = isPhoto
-      ? `最终画面中的人物是真人，皮肤真实自然${wear}`
-      : `人物的肤色与质感按风格要求呈现${wear}`
+      ? `the person in the final image is a real human with natural, realistic skin${wear}`
+      : `render the person's skin tone and texture according to the style requirements${wear}`
     clauses.push(
       recipe.pose.source === 'upload'
-        ? `• 姿势：按照图${idx}中的人物动作和镜头角度摆姿势；仅参考姿势与构图，不复制图${idx}人物的外观与服装，${body}。`
-        : `• 姿势：按照图${idx}中人体模型的动作和镜头角度摆姿势（${recipe.pose.姿势名称}，${recipe.pose.角度}）；图${idx}只是动作示意，${body}。`
+        ? `• Pose: match the body pose and camera angle of the person in Image ${idx}; use it only for pose and composition, without copying the appearance or clothing of the person in Image ${idx}; ${body}.`
+        : `• Pose: match the body pose and camera angle of the mannequin in Image ${idx} (${recipe.pose.姿势名称}, ${recipe.pose.角度}); Image ${idx} only illustrates the pose; ${body}.`
     )
     idx++
   }
   if (faceless) {
-    clauses.push('• 无脸展示：生成一位穿着参考服装的成年展示人物，脸部保持无五官的自然肤色表面，不添加眼睛、鼻子、嘴巴或具体人物身份；全身裸露皮肤的颜色统一，不照搬服装图或姿势图的灰白人台材质。')
+    clauses.push('• Faceless display: generate an adult display figure wearing the reference outfit, with the face kept as a natural skin-toned surface without facial features; do not add eyes, a nose, a mouth, or any specific identity. Keep all exposed skin a uniform color, and do not copy the gray-white mannequin material from the outfit or pose images.')
   }
   for (const reference of workflowImages.filter((image) => image.role !== 'character_sheet')) {
-    clauses.push(`• 工作流参考：参考图${idx}（${reference.name || '补充参考'}）中的相关元素，具体用途以工作流要求为准。`)
+    clauses.push(`• Workflow reference: the relevant elements in reference Image ${idx} (${reference.name || 'supplementary reference'}); the workflow determines exactly how it is used.`)
     idx++
   }
   for (const extra of recipe.extraImages || []) {
     clauses.push(
-      `• 附加参考：融合图${idx}（${extra.name || '补充元素'}）中的元素、配饰、背景或光影细节。`
+      `• Extra reference: blend in elements, accessories, background, or lighting details from Image ${idx} (${extra.name || 'supplementary elements'}).`
     )
     idx++
   }
 
   if (clauses.length === 0) {
-    return '请先选择人像/服装/姿势或上传附加参考图。'
+    return 'Select a portrait, costume, or pose, or upload an extra reference image first.'
   }
 
   const lines = [
-    `请根据${workflowImages.some((image) => image.role === 'character_sheet') ? '提供的角色设定参考' : `提供的 ${idx - 1} 张参考图`}，生成一张完整的${faceless ? '人物穿搭展示图' : isPhoto ? '真实人物照片' : '人物图像'}：`,
+    `Using ${workflowImages.some((image) => image.role === 'character_sheet') ? 'the provided character sheet reference' : `the provided reference images (${idx - 1} in total)`}, generate one complete ${faceless ? 'outfit display image' : isPhoto ? 'photo of a real person' : 'character image'}:`,
     ...clauses,
   ]
   if (styleInfo.prompt) {
-    lines.push(`• 风格：${styleInfo.prompt} ${faceless ? '人物比例协调，手部自然，脸部无五官，光影统一。' : '人物比例协调，手部与五官自然，光影统一。'}`)
+    lines.push(`• Style: ${styleInfo.prompt} ${faceless ? 'Well-proportioned figure, natural hands, no facial features, consistent lighting.' : 'Well-proportioned figure, natural hands and facial features, consistent lighting.'}`)
   }
-  lines.push('画面中没有任何文字、标志或水印。')
+  lines.push('No text, logos, or watermarks anywhere in the image.')
   return lines.join('\n')
 }
 
 export function fileToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
-    reader.onerror = () => reject(new Error('读取文件失败'))
+    reader.onerror = () => reject(new Error('Failed to read the file'))
     reader.onload = () => {
       const img = new Image()
       img.onload = () => {
@@ -254,7 +254,7 @@ export function fileToDataUrl(file: File): Promise<string> {
         c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height)
         resolve(c.toDataURL('image/png'))
       }
-      img.onerror = () => reject(new Error('解析图片失败'))
+      img.onerror = () => reject(new Error('Failed to decode the image'))
       img.src = reader.result as string
     }
     reader.readAsDataURL(file)
@@ -266,7 +266,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
     const img = new Image()
     img.crossOrigin = 'anonymous'
     img.onload = () => resolve(img)
-    img.onerror = () => reject(new Error(`加载图片失败: ${src}`))
+    img.onerror = () => reject(new Error(`Failed to load image: ${src}`))
     img.src = referenceImageUrl(src)
   })
 }
@@ -277,35 +277,35 @@ export async function stitchRecipeCanvas(recipe: RecipeState): Promise<string> {
 
   if (recipe.portrait) {
     list.push({
-      tag: `图${idx++} · 人像`,
+      tag: `Image ${idx++} · Portrait`,
       sub: recipe.portrait.标题,
       src: recipe.portrait.原图 || recipe.portrait.缩略图,
     })
   }
   if (recipe.costume) {
     list.push({
-      tag: `图${idx++} · 服装`,
+      tag: `Image ${idx++} · Costume`,
       sub: `${recipe.costume.分类} · ${recipe.costume.服装名称}`,
       src: recipe.costume.预览图 || recipe.costume.原图 || recipe.costume.缩略图,
     })
   }
   if (recipe.pose) {
     list.push({
-      tag: `图${idx++} · 姿势`,
-      sub: `${recipe.pose.姿势名称}（${recipe.pose.角度}${recipe.pose.useDepth ? ' · 深度图' : ''}）`,
+      tag: `Image ${idx++} · Pose`,
+      sub: `${recipe.pose.姿势名称} (${recipe.pose.角度}${recipe.pose.useDepth ? ' · depth map' : ''})`,
       src: poseImagePath(recipe.pose),
     })
   }
   for (const extra of recipe.extraImages || []) {
     list.push({
-      tag: `图${idx++} · 附加`,
-      sub: extra.name || '自定义参考图',
+      tag: `Image ${idx++} · Extra`,
+      sub: extra.name || 'Custom reference image',
       src: extra.url,
     })
   }
 
   if (!list.length) {
-    throw new Error('请至少选择或上传 1 张参考图')
+    throw new Error('Select or upload at least 1 reference image')
   }
 
   const imgs = await Promise.all(list.map((x) => loadImage(x.src)))
@@ -346,9 +346,9 @@ export async function stitchRecipeCanvas(recipe: RecipeState): Promise<string> {
   return canvas.toDataURL('image/jpeg', 0.92)
 }
 
-// 将本地相对路径自动解析为公网可访问的 HTTPS URL
-// - 若当前站点已部署在公网 HTTPS 域名，优先使用当前站点 URL
-// - 若在 localhost 本地开发，自动映射为三大图库对应的 Cloudflare Pages 公网源站 CDN URL
+// Resolve local relative paths to publicly reachable HTTPS URLs
+// - If the site is deployed on a public HTTPS domain, prefer the current site URL
+// - In localhost dev, map them to the public Cloudflare Pages origin CDN URLs of the three galleries
 export function toPublicHttpsUrl(src: string): string {
   if (/^https?:\/\//i.test(src) || src.startsWith('data:')) return src
   const clean = src.replace(/^\/+/, '')
@@ -361,7 +361,7 @@ export function toPublicHttpsUrl(src: string): string {
     return `${window.location.origin}/${clean}`
   }
 
-  // 本地开发态自动映射为源站 Cloudflare Pages 公网 HTTPS 地址，方便云端生图接口直接拉取
+  // In local dev, map to the public Cloudflare Pages origin HTTPS URLs so cloud image APIs can fetch them directly
   if (clean.startsWith('img/portrait/')) {
     const filename = clean.slice('img/portrait/'.length).replace(/\.webp$/i, '.png')
     return `https://ai-portrait-gallery.pages.dev/img/${filename}`
@@ -470,7 +470,7 @@ function extractUniversalImage(json: any): string | null {
 }
 
 // ============================================================================
-// 本地 ComfyUI API 工作流模板与节点解析工具
+// Local ComfyUI API workflow templates and node-parsing helpers
 // ============================================================================
 
 type ComfyNode = { class_type: string; inputs: Record<string, any>; _meta?: { title?: string; studio?: { imageRole?: string } } }
@@ -486,7 +486,7 @@ export interface ComfyNodeMappings {
   stitchedNodeId: string
 }
 
-/** 本地开发 / 本地预览时使用的同源代理前缀（见 vite.config.ts），可绕开 ComfyUI 的 CORS 白名单限制 */
+/** Same-origin proxy prefix used in local dev / local preview (see vite.config.ts); bypasses ComfyUI's CORS allowlist */
 export const COMFY_DEV_PROXY = '/comfy'
 
 export function isLocalDevHost(): boolean {
@@ -496,8 +496,8 @@ export function isLocalDevHost(): boolean {
   )
 }
 
-/** ComfyUI Desktop 默认端口 8000；便携版 / 源码版默认 8188 */
-// 注意：PROVIDER_META 在模块初始化时就会调用本函数，这里不能引用后面定义的 const
+/** ComfyUI Desktop defaults to port 8000; the portable / source builds default to 8188 */
+// Note: PROVIDER_META calls this function during module initialization, so it must not reference consts defined later
 export function defaultComfyBaseUrl(): string {
   return isLocalDevHost() ? '/comfy' : 'http://127.0.0.1:8000'
 }
@@ -518,12 +518,12 @@ function cloneWorkflow<T>(wf: T): T {
   return JSON.parse(JSON.stringify(wf))
 }
 
-// 双图版：图1 = 人物（含服装），图2 = 姿势（姿势图只送入视觉语言编码器，不作为像素参考）
+// Two-image version: Image 1 = person (including outfit), Image 2 = pose (the pose image only goes to the vision-language encoder, not used as a pixel reference)
 function buildQwen2509TwoImage(): ComfyWorkflow {
   const wf = cloneWorkflow(qwen2509ThreeImageWorkflow) as ComfyWorkflow
   for (const id of ['2', '22', '23', '25', '27']) delete wf[id]
-  wf['1']._meta = { title: '图1：人物/服装参考 (Person)' }
-  wf['3']._meta = { title: '图2：姿势参考 (Pose)' }
+  wf['1']._meta = { title: 'Image 1: Person/outfit reference (Person)' }
+  wf['3']._meta = { title: 'Image 2: Pose reference (Pose)' }
   for (const id of ['12', '13']) {
     wf[id].inputs.image2 = ['3', 0]
     delete wf[id].inputs.image3
@@ -533,18 +533,18 @@ function buildQwen2509TwoImage(): ComfyWorkflow {
   return wf
 }
 
-// 旧版 Qwen-Image 2.1 预设（需要另行安装 2.1 模型；默认已改用本机可用的 Edit 2509）
+// Legacy Qwen-Image 2.1 preset (requires installing the 2.1 model separately; the default is now Edit 2509, which is available locally)
 function buildQwen21Workflow(threeImages: boolean): ComfyWorkflow {
   const wf: ComfyWorkflow = {
     '1': {
       inputs: { image: 'portrait_ref.png' },
       class_type: 'LoadImage',
-      _meta: { title: threeImages ? '图1：人像参考 (Portrait)' : '图2：人物/服装参考图 (Person)' },
+      _meta: { title: threeImages ? 'Image 1: Portrait reference (Portrait)' : 'Image 2: Person/outfit reference (Person)' },
     },
     '4': {
       inputs: { unet_name: 'image2image/qwen_image_2.1_bf16.safetensors', weight_dtype: 'default' },
       class_type: 'UNETLoader',
-      _meta: { title: '加载 Qwen Image 2.1 基础模型' },
+      _meta: { title: 'Load Qwen Image 2.1 base model' },
     },
     '5': {
       inputs: {
@@ -553,22 +553,22 @@ function buildQwen21Workflow(threeImages: boolean): ComfyWorkflow {
         strength_model: 1.0,
       },
       class_type: 'LoraLoaderModelOnly',
-      _meta: { title: '加载姿态编辑 LoRA 适配器 (Qwen 2.1 专用)' },
+      _meta: { title: 'Load pose-editing LoRA adapter (Qwen 2.1 only)' },
     },
     '6': {
       inputs: { device: 'auto', dtype: 'default', model: ['5', 0] },
       class_type: 'QwenImage21Cache',
-      _meta: { title: 'Qwen Image 2.1 条件缓存' },
+      _meta: { title: 'Qwen Image 2.1 conditioning cache' },
     },
     '7': {
       inputs: { clip_name: 'text_encoders/qwen3vl_8b_bf16.safetensors', type: 'qwen_image', device: 'default' },
       class_type: 'CLIPLoader',
-      _meta: { title: '加载 Qwen3-VL 8B 编码器' },
+      _meta: { title: 'Load Qwen3-VL 8B encoder' },
     },
     '8': {
       inputs: { vae_name: 'vae/qwen_image_2.1_vae_bf16.safetensors' },
       class_type: 'VAELoader',
-      _meta: { title: '加载 Qwen Image 2.1 VAE' },
+      _meta: { title: 'Load Qwen Image 2.1 VAE' },
     },
     '9': {
       inputs: {
@@ -579,7 +579,7 @@ function buildQwen21Workflow(threeImages: boolean): ComfyWorkflow {
         vae: ['8', 0],
       },
       class_type: 'TextEncodeQwenImage21',
-      _meta: { title: '正向提示词与多图编码 (Qwen 2.1)' },
+      _meta: { title: 'Positive prompt and multi-image encoding (Qwen 2.1)' },
     },
     '10': {
       inputs: {
@@ -595,25 +595,25 @@ function buildQwen21Workflow(threeImages: boolean): ComfyWorkflow {
         latent_image: ['9', 2],
       },
       class_type: 'KSampler',
-      _meta: { title: 'KSampler 采样器' },
+      _meta: { title: 'KSampler' },
     },
     '11': {
       inputs: { samples: ['10', 0], vae: ['8', 0] },
       class_type: 'VAEDecode',
-      _meta: { title: 'VAE 解码' },
+      _meta: { title: 'VAE decode' },
     },
     '12': {
       inputs: { filename_prefix: 'pose_studio/result', images: ['11', 0] },
       class_type: 'SaveImage',
-      _meta: { title: '保存生成结果' },
+      _meta: { title: 'Save generated image' },
     },
   }
   if (threeImages) {
-    wf['2'] = { inputs: { image: 'costume_ref.png' }, class_type: 'LoadImage', _meta: { title: '图2：服装参考 (Costume)' } }
-    wf['3'] = { inputs: { image: 'pose_ref.png' }, class_type: 'LoadImage', _meta: { title: '图3：姿势参考 (Pose)' } }
+    wf['2'] = { inputs: { image: 'costume_ref.png' }, class_type: 'LoadImage', _meta: { title: 'Image 2: Costume reference (Costume)' } }
+    wf['3'] = { inputs: { image: 'pose_ref.png' }, class_type: 'LoadImage', _meta: { title: 'Image 3: Pose reference (Pose)' } }
     Object.assign(wf['9'].inputs, { 'images.image_1': ['1', 0], 'images.image_2': ['2', 0], 'images.image_3': ['3', 0] })
   } else {
-    wf['2'] = { inputs: { image: 'pose_reference.png' }, class_type: 'LoadImage', _meta: { title: '图1：姿势参考图 (Pose)' } }
+    wf['2'] = { inputs: { image: 'pose_reference.png' }, class_type: 'LoadImage', _meta: { title: 'Image 1: Pose reference (Pose)' } }
     Object.assign(wf['9'].inputs, { 'images.image_1': ['2', 0], 'images.image_2': ['1', 0] })
   }
   return wf
@@ -626,22 +626,22 @@ export const COMFYUI_WORKFLOW_TEMPLATES: Record<
   { label: string; workflow: ComfyWorkflow; defaults: ComfyNodeMappings }
 > = {
   qwen2509_3img: {
-    label: 'Qwen Image Edit 2509 三图合成（人像+服装+姿势）· 推荐',
+    label: 'Qwen Image Edit 2509 three-image composite (portrait + costume + pose) · Recommended',
     workflow: qwen2509ThreeImageWorkflow as ComfyWorkflow,
     defaults: { promptNodeId: '12', portraitNodeId: '1', costumeNodeId: '2', poseNodeId: '3', stitchedNodeId: 'none' },
   },
   qwen2509_2img: {
-    label: 'Qwen Image Edit 2509 双图姿态迁移（人物+姿势）',
+    label: 'Qwen Image Edit 2509 two-image pose transfer (person + pose)',
     workflow: buildQwen2509TwoImage(),
     defaults: { promptNodeId: '12', portraitNodeId: '1', costumeNodeId: 'none', poseNodeId: '3', stitchedNodeId: 'none' },
   },
   qwen21_3img: {
-    label: 'Qwen-Image 2.1 三图合成（需另装 2.1 模型）',
+    label: 'Qwen-Image 2.1 three-image composite (requires the 2.1 model)',
     workflow: buildQwen21Workflow(true),
     defaults: { promptNodeId: '9', portraitNodeId: '1', costumeNodeId: '2', poseNodeId: '3', stitchedNodeId: 'none' },
   },
   qwen21_2img: {
-    label: 'Qwen-Image 2.1 双图姿态迁移（需另装 2.1 模型）',
+    label: 'Qwen-Image 2.1 two-image pose transfer (requires the 2.1 model)',
     workflow: buildQwen21Workflow(false),
     defaults: { promptNodeId: '9', portraitNodeId: '1', costumeNodeId: 'none', poseNodeId: '2', stitchedNodeId: 'none' },
   },
@@ -657,18 +657,18 @@ export interface ComfyParsedNodes {
 
 export function parseComfyWorkflowNodes(workflowJson: string): ComfyParsedNodes {
   if (!workflowJson.trim()) {
-    return { valid: false, isUiFormat: false, error: '工作流 JSON 为空', imageNodes: [], promptNodes: [] }
+    return { valid: false, isUiFormat: false, error: 'Workflow JSON is empty', imageNodes: [], promptNodes: [] }
   }
   try {
     const parsed = JSON.parse(workflowJson)
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      return { valid: false, isUiFormat: false, error: '无效的 JSON 对象', imageNodes: [], promptNodes: [] }
+      return { valid: false, isUiFormat: false, error: 'Not a valid JSON object', imageNodes: [], promptNodes: [] }
     }
     if (Array.isArray(parsed.nodes) && Array.isArray(parsed.links)) {
       return {
         valid: false,
         isUiFormat: true,
-        error: '检测到普通画布格式 JSON，请在 ComfyUI 中使用「工作流 → 导出 (API)」得到 API 格式 JSON',
+        error: 'This is regular canvas-format JSON. In ComfyUI, use "Workflow → Export (API)" to get API-format JSON',
         imageNodes: [],
         promptNodes: [],
       }
@@ -697,14 +697,14 @@ export function parseComfyWorkflowNodes(workflowJson: string): ComfyParsedNodes 
     }
 
     if (imageNodes.length === 0 && promptNodes.length === 0) {
-      return { valid: false, isUiFormat: false, error: '未在 JSON 中找到任何 ComfyUI 节点', imageNodes, promptNodes }
+      return { valid: false, isUiFormat: false, error: 'No ComfyUI nodes found in the JSON', imageNodes, promptNodes }
     }
     return { valid: true, isUiFormat: false, imageNodes, promptNodes }
   } catch (err: any) {
     return {
       valid: false,
       isUiFormat: false,
-      error: `JSON 解析失败: ${err?.message || '语法错误'}`,
+      error: `Failed to parse JSON: ${err?.message || 'syntax error'}`,
       imageNodes: [],
       promptNodes: [],
     }
@@ -750,7 +750,7 @@ export function autoDetectComfyMappings(workflowJson: string): ComfyNodeMappings
 }
 
 // ---------------------------------------------------------------------------
-// 网络请求与中文错误
+// Network requests and user-facing error messages
 // ---------------------------------------------------------------------------
 
 export function normalizeComfyBase(baseUrl: string): string {
@@ -759,23 +759,23 @@ export function normalizeComfyBase(baseUrl: string): string {
 
 function describeComfyNetworkError(baseUrl: string, timedOut: boolean): string {
   if (timedOut) {
-    return `[ComfyUI] 请求 ${baseUrl} 超时：ComfyUI 可能正忙或无响应，请查看 ComfyUI 终端日志。`
+    return `[ComfyUI] Request to ${baseUrl} timed out: ComfyUI may be busy or unresponsive. Check the ComfyUI terminal log.`
   }
   if (baseUrl.startsWith('/')) {
-    return `[ComfyUI] 本地代理 ${baseUrl} 无法连通 ComfyUI：请确认 ComfyUI 已启动，且端口与启动网页时的 COMFYUI_URL 一致（默认 http://127.0.0.1:8000）。`
+    return `[ComfyUI] The local proxy ${baseUrl} cannot reach ComfyUI. Make sure ComfyUI is running and its port matches the COMFYUI_URL used when starting the web app (default http://127.0.0.1:8000).`
   }
   const origin = typeof window !== 'undefined' ? window.location.origin : ''
   const reasons = [
-    `① ComfyUI 未启动，或地址/端口不对（Desktop 版默认 8000，便携版默认 8188）`,
-    `② 跨域 (CORS) 被拦截：ComfyUI 启动参数需包含 --enable-cors-header "${origin}"（该参数只能填一个来源）`,
+    `① ComfyUI is not running, or the address/port is wrong (Desktop defaults to 8000, portable to 8188)`,
+    `② Blocked by CORS: ComfyUI must be launched with --enable-cors-header "${origin}" (this flag accepts only one origin)`,
   ]
   if (typeof window !== 'undefined' && window.location.protocol === 'https:') {
-    reasons.push('③ 浏览器「本地网络访问」权限被拒绝：请点击地址栏左侧图标允许访问本地设备')
+    reasons.push('③ The browser\'s "Local network access" permission was denied: click the icon at the left of the address bar to allow access to local devices')
     if (/^http:/i.test(baseUrl) && !/\/\/(127\.0\.0\.1|localhost|\[::1\])/i.test(baseUrl)) {
-      reasons.push('④ HTTPS 页面不能访问局域网 HTTP 地址（混合内容限制），请改用 127.0.0.1 或本地运行本站')
+      reasons.push('④ An HTTPS page cannot access a LAN HTTP address (mixed-content restriction); use 127.0.0.1 or run this site locally')
     }
   }
-  return `[ComfyUI] 无法连接 ${baseUrl}。可能原因：\n${reasons.join('\n')}`
+  return `[ComfyUI] Cannot connect to ${baseUrl}. Possible causes:\n${reasons.join('\n')}`
 }
 
 export async function comfyFetch(
@@ -798,7 +798,7 @@ export async function comfyFetch(
   } finally {
     clearTimeout(timer)
   }
-  // 开发代理连不上后端时会返回非 JSON 的 5xx
+  // The dev proxy returns a non-JSON 5xx when it cannot reach the backend
   if (
     baseUrl.startsWith('/') &&
     res.status >= 500 &&
@@ -822,19 +822,19 @@ export async function testComfyConnection(baseUrl: string, apiKey = ''): Promise
   const cleanUrl = normalizeComfyBase(baseUrl)
   const res = await comfyFetch(cleanUrl, '/system_stats', {}, apiKey, 8000)
   if (res.status === 401 || res.status === 403) {
-    throw new Error(`[ComfyUI] ${cleanUrl} 拒绝访问 (HTTP ${res.status})，请检查 API Key / 鉴权设置`)
+    throw new Error(`[ComfyUI] ${cleanUrl} denied access (HTTP ${res.status}). Check your API key / auth settings`)
   }
-  if (!res.ok) throw new Error(`[ComfyUI] ${cleanUrl}/system_stats 返回 HTTP ${res.status}，该地址可能不是 ComfyUI`)
+  if (!res.ok) throw new Error(`[ComfyUI] ${cleanUrl}/system_stats returned HTTP ${res.status}; this address may not be ComfyUI`)
   const data = await readJsonSafe(res)
-  if (!data?.system) throw new Error(`[ComfyUI] ${cleanUrl} 的响应不是 ComfyUI 格式，请检查地址`)
-  const ver = data.system.comfyui_version || '未知版本'
+  if (!data?.system) throw new Error(`[ComfyUI] The response from ${cleanUrl} is not in ComfyUI format. Check the address`)
+  const ver = data.system.comfyui_version || 'unknown version'
   const dev = data.devices?.[0]
-  const gpu = dev?.name ? String(dev.name).replace(/^cuda:\d+\s*/, '').replace(/\s*:\s*\w+$/, '') : '本地设备'
-  const vram = dev?.vram_total ? ` · 显存 ${(dev.vram_total / 1024 ** 3).toFixed(1)} GB` : ''
+  const gpu = dev?.name ? String(dev.name).replace(/^cuda:\d+\s*/, '').replace(/\s*:\s*\w+$/, '') : 'local device'
+  const vram = dev?.vram_total ? ` · VRAM ${(dev.vram_total / 1024 ** 3).toFixed(1)} GB` : ''
   return `ComfyUI ${ver} · ${gpu}${vram}`
 }
 
-/** 依次尝试候选地址，返回第一个可用的 ComfyUI 地址 */
+/** Try the candidate addresses in order and return the first working ComfyUI address */
 export async function detectComfyUi(
   current = '',
   apiKey = ''
@@ -851,7 +851,7 @@ export async function detectComfyUi(
 }
 
 // ---------------------------------------------------------------------------
-// 工作流与本机模型/节点匹配检测（基于 /object_info）
+// Check that the workflow matches the local models/nodes (based on /object_info)
 // ---------------------------------------------------------------------------
 
 export interface ComfyCheckResult {
@@ -859,7 +859,7 @@ export interface ComfyCheckResult {
   errors: string[]
   warnings: string[]
   fixes: string[]
-  /** 自动修正模型路径后的工作流 JSON（无修正时为 undefined） */
+  /** Workflow JSON after automatic model-path fixes (undefined when nothing was fixed) */
   fixedJson?: string
 }
 
@@ -874,13 +874,13 @@ const baseName = (s: string) => s.split(/[\\/]/).pop()!.toLowerCase()
 
 export async function fetchComfyObjectInfo(baseUrl: string, apiKey: string, workflowJson: string): Promise<ComfyObjectInfo> {
   const parsed = parseComfyWorkflowNodes(workflowJson)
-  if (!parsed.valid) throw new Error(parsed.error || '工作流 JSON 无效')
+  if (!parsed.valid) throw new Error(parsed.error || 'Invalid workflow JSON')
   const workflow: ComfyWorkflow = JSON.parse(workflowJson)
   const base = normalizeComfyBase(baseUrl)
   const classes = Array.from(new Set(Object.values(workflow).map((node) => node.class_type).filter(Boolean)))
   const entries = await Promise.all(classes.map(async (cls) => {
     const res = await comfyFetch(base, `/object_info/${encodeURIComponent(cls)}`, {}, apiKey, 15000)
-    if (!res.ok) throw new Error(`[ComfyUI] 无法读取节点「${cls}」的定义（HTTP ${res.status}），请检查连接地址、访问令牌和网关接口权限。`)
+    if (!res.ok) throw new Error(`[ComfyUI] Cannot read the definition of node "${cls}" (HTTP ${res.status}). Check the connection address, access token, and gateway API permissions.`)
     const json = await readJsonSafe(res)
     return [cls, json?.[cls]] as const
   }))
@@ -896,7 +896,7 @@ export async function checkComfyWorkflow(
 ): Promise<ComfyCheckResult> {
   const parsedInfo = parseComfyWorkflowNodes(workflowJson)
   if (!parsedInfo.valid) {
-    return { ok: false, errors: [parsedInfo.error || '工作流 JSON 无效'], warnings: [], fixes: [] }
+    return { ok: false, errors: [parsedInfo.error || 'Invalid workflow JSON'], warnings: [], fixes: [] }
   }
   const wf: ComfyWorkflow = JSON.parse(workflowJson)
   const info = objectInfo ?? await fetchComfyObjectInfo(baseUrl, apiKey, workflowJson)
@@ -913,7 +913,7 @@ export async function checkComfyWorkflow(
     const def = info[node.class_type]
     if (!def) {
       errors.push(
-        `缺少节点「${node.class_type}」（节点 ${id}：${title}）。请在 ComfyUI Manager 安装对应的自定义节点，或升级 ComfyUI。`
+        `Missing node "${node.class_type}" (node ${id}: ${title}). Install the matching custom node in ComfyUI Manager, or update ComfyUI.`
       )
       continue
     }
@@ -922,31 +922,31 @@ export async function checkComfyWorkflow(
     const inputs = node.inputs || {}
 
     for (const [name, spec] of Object.entries<any>(required)) {
-      // V3 自动扩展组使用 images.image_1 等扁平输入，组名本身不参与执行。
+      // V3 autogrow groups use flat inputs such as images.image_1; the group name itself is not used at execution time.
       if (spec?.[0] === 'COMFY_AUTOGROW_V3') {
         const template = spec[1]?.template
         if (template?.input?.required) {
           for (let i = 0; i < (template.min ?? 0); i++) {
             const child = template.names?.[i] ?? `${template.prefix}${i}`
             if (!(`${name}.${child}` in inputs)) {
-              errors.push(`节点 ${id}「${title}」缺少必填输入 ${name}.${child}`)
+              errors.push(`Node ${id} "${title}" is missing required input ${name}.${child}`)
             }
           }
         }
         continue
       }
-      if (!(name in inputs)) errors.push(`节点 ${id}「${title}」缺少必填输入 ${name}`)
+      if (!(name in inputs)) errors.push(`Node ${id} "${title}" is missing required input ${name}`)
     }
 
     for (const [name, value] of Object.entries(inputs)) {
-      if (Array.isArray(value)) continue // 节点连线
+      if (Array.isArray(value)) continue // node link
       const spec = required[name] ?? optional[name]
       const options = comboOptions(spec)
       if (!options || typeof value !== 'string') continue
       if (name === 'image' && mapped.has(id) && imageLoaders.has(id)) continue
       if (node.class_type === 'LoadImage' && name === 'image') {
         if (!mapped.has(id) && !options.includes(value)) {
-          warnings.push(`节点 ${id}「${title}」引用的图片 ${value} 不在 ComfyUI input 目录中，且未映射到人像/服装/姿势槽位`)
+          warnings.push(`Node ${id} "${title}" references image ${value}, which is not in the ComfyUI input folder and is not mapped to the portrait/costume/pose slot`)
         }
         continue
       }
@@ -954,12 +954,12 @@ export async function checkComfyWorkflow(
       const sameFile = options.find((o) => baseName(o) === baseName(value))
       if (sameFile) {
         inputs[name] = sameFile
-        fixes.push(`节点 ${id}「${title}」${name}：${value} → ${sameFile}（自动修正路径）`)
+        fixes.push(`Node ${id} "${title}" ${name}: ${value} → ${sameFile} (path fixed automatically)`)
         continue
       }
-      const sample = options.slice(0, 12).join('、')
+      const sample = options.slice(0, 12).join(', ')
       errors.push(
-        `节点 ${id}「${title}」的 ${name} = ${value} 在本机不存在（通常是模型文件未安装或路径不同）。本机可选：${sample || '（空）'}${options.length > 12 ? ' …' : ''}`
+        `Node ${id} "${title}": ${name} = ${value} does not exist on this machine (usually the model file is not installed or the path differs). Available locally: ${sample || '(none)'}${options.length > 12 ? ' …' : ''}`
       )
     }
   }
@@ -974,23 +974,23 @@ export async function checkComfyWorkflow(
 }
 
 function translateNodeError(er: any): string {
-  const detail = er?.details ? `（${er.details}）` : ''
+  const detail = er?.details ? ` (${er.details})` : ''
   switch (er?.type) {
     case 'value_not_in_list':
-      return `${er.extra_info?.input_name ?? '输入'} 的值不在本机可选列表中${detail}——通常是模型文件不存在或路径不同`
+      return `The value of ${er.extra_info?.input_name ?? 'input'} is not in the local list of options${detail}; usually the model file is missing or the path differs`
     case 'required_input_missing':
-      return `缺少必填输入 ${er.extra_info?.input_name ?? ''}`
+      return `Missing required input ${er.extra_info?.input_name ?? ''}`
     case 'invalid_input_type':
     case 'return_type_mismatch':
-      return `节点连线类型不匹配${detail}`
+      return `Node link type mismatch${detail}`
     case 'value_bigger_than_max':
     case 'value_smaller_than_min':
-      return `参数超出范围${detail}`
+      return `Parameter out of range${detail}`
     case 'image_not_found':
     case 'custom_validation_failed':
-      return `${er.message || '校验失败'}${detail}`
+      return `${er.message || 'Validation failed'}${detail}`
     default:
-      return `${er?.message || '校验失败'}${detail}`
+      return `${er?.message || 'Validation failed'}${detail}`
   }
 }
 
@@ -999,21 +999,21 @@ function formatComfyPromptError(json: any, wf: ComfyWorkflow, status: number): s
   const e = json?.error
   if (e) {
     if (e.type === 'missing_node_type' || /does not exist|not found/i.test(String(e.message))) {
-      parts.push(`缺少节点类型：${e.details || e.message}。请在 ComfyUI Manager 安装缺失的自定义节点或升级 ComfyUI`)
+      parts.push(`Missing node type: ${e.details || e.message}. Install the missing custom node in ComfyUI Manager or update ComfyUI`)
     } else if (e.type === 'prompt_no_outputs') {
-      parts.push('工作流没有输出节点（SaveImage / PreviewImage）')
+      parts.push('The workflow has no output node (SaveImage / PreviewImage)')
     } else if (e.type !== 'prompt_outputs_failed_validation') {
-      parts.push(`${e.message || e.type}${e.details ? `：${e.details}` : ''}`)
+      parts.push(`${e.message || e.type}${e.details ? `: ${e.details}` : ''}`)
     }
   }
   for (const [id, ne] of Object.entries<any>(json?.node_errors || {})) {
     const title = wf[id]?._meta?.title || ne?.class_type || id
     for (const er of ne?.errors || []) {
-      parts.push(`节点 ${id}「${title}」：${translateNodeError(er)}`)
+      parts.push(`Node ${id} "${title}": ${translateNodeError(er)}`)
     }
   }
   if (!parts.length) parts.push(json?._raw || `HTTP ${status}`)
-  return `[ComfyUI] 提交工作流失败：\n${parts.join('\n')}`
+  return `[ComfyUI] Failed to submit the workflow:\n${parts.join('\n')}`
 }
 
 function formatExecutionError(messages: any[], wf: ComfyWorkflow): { text: string; oom: boolean } {
@@ -1025,25 +1025,25 @@ function formatExecutionError(messages: any[], wf: ComfyWorkflow): { text: strin
       return {
         oom: true,
         text:
-          `[ComfyUI] 显存不足（节点 ${errMsg.node_id}「${title}」）。已请求 ComfyUI 释放显存。\n` +
-          '建议：关闭其他占用显卡的程序；在工作流中把「按姿势图比例确定输出尺寸」节点的 megapixels 从 1.0 调低到 0.6；然后重试。',
+          `[ComfyUI] Out of VRAM (node ${errMsg.node_id} "${title}"). ComfyUI has been asked to free VRAM.\n` +
+          'Suggestions: close other programs using the GPU; in the workflow, lower megapixels on the output-size node (the one that sizes the output from the pose image\'s aspect ratio) from 1.0 to 0.6; then retry.',
       }
     }
     return {
       oom: false,
-      text: `[ComfyUI] 执行出错（节点 ${errMsg.node_id}「${title}」）：${String(errMsg.exception_message || raw).trim().slice(0, 400)}`,
+      text: `[ComfyUI] Execution error (node ${errMsg.node_id} "${title}"): ${String(errMsg.exception_message || raw).trim().slice(0, 400)}`,
     }
   }
   if ((messages || []).some((m) => m?.[0] === 'execution_interrupted')) {
-    return { oom: false, text: '[ComfyUI] 任务已被中断（可能在 ComfyUI 界面中点击了取消）' }
+    return { oom: false, text: '[ComfyUI] The task was interrupted (Cancel may have been clicked in the ComfyUI interface)' }
   }
-  return { oom: false, text: `[ComfyUI] 工作流执行出错：${JSON.stringify(messages || '').slice(0, 300)}` }
+  return { oom: false, text: `[ComfyUI] Workflow execution error: ${JSON.stringify(messages || '').slice(0, 300)}` }
 }
 
 function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
-    reader.onerror = () => reject(new Error('读取生成结果失败'))
+    reader.onerror = () => reject(new Error('Failed to read the generated image'))
     reader.onload = () => resolve(reader.result as string)
     reader.readAsDataURL(blob)
   })
@@ -1059,7 +1059,7 @@ async function uploadImageToComfy(
   try {
     dataUrl = await srcToPngDataUrl(src)
   } catch {
-    throw new Error(`读取参考图失败：${src.slice(0, 80)}`)
+    throw new Error(`Failed to read reference image: ${src.slice(0, 80)}`)
   }
   const form = new FormData()
   form.append('image', dataUrlToBlob(dataUrl), `${filenamePrefix}_${Date.now()}.png`)
@@ -1068,7 +1068,7 @@ async function uploadImageToComfy(
 
   const res = await comfyFetch(baseUrl, '/upload/image', { method: 'POST', body: form }, apiKey, 60000)
   if (!res.ok) {
-    throw new Error(`[ComfyUI] 上传参考图失败 (HTTP ${res.status})：${(await res.text()).slice(0, 200)}`)
+    throw new Error(`[ComfyUI] Failed to upload reference image (HTTP ${res.status}): ${(await res.text()).slice(0, 200)}`)
   }
   const json = await res.json()
   return json.subfolder ? `${json.subfolder}/${json.name}` : json.name
@@ -1104,7 +1104,7 @@ export class ComfySubmissionRejectedError extends Error {
 
 export class ComfySubmissionUnknownError extends Error {
   constructor() {
-    super('[ComfyUI] 提交结果未知：服务端可能已接受任务，请先检查队列与历史记录，勿直接重复提交。')
+    super('[ComfyUI] Submission result unknown: the server may have accepted the task. Check the queue and history first; do not resubmit right away.')
     this.name = 'ComfySubmissionUnknownError'
   }
 }
@@ -1112,7 +1112,7 @@ export class ComfySubmissionUnknownError extends Error {
 export interface GenerationProgress {
   stage: 'check' | 'upload' | 'queue' | 'running' | 'download'
   message: string
-  /** 当前节点 0-100，并非整个工作流百分比。 */
+  /** 0-100 for the current node, not a percentage of the whole workflow. */
   percent?: number
   connection?: 'connecting' | 'connected' | 'reconnecting' | 'degraded'
 }
@@ -1120,7 +1120,7 @@ export interface GenerationProgress {
 type GenerationResult = { imageUrl: string; modelUsed: string; providerUsed: ImageProviderId }
 
 function checkTrackingSignal(signal?: AbortSignal) {
-  if (signal?.aborted) throw new DOMException('已停止跟踪，后台任务继续执行', 'AbortError')
+  if (signal?.aborted) throw new DOMException('Stopped tracking; the background task keeps running', 'AbortError')
 }
 
 interface ComfySocketSession {
@@ -1213,7 +1213,7 @@ async function trackComfyTask(params: {
   signal?.addEventListener('abort', abort, { once: true })
   if (signal?.aborted) abort()
   const deadline = setTimeout(abort, Math.max(1, params.timeoutSec || 600) * 1000)
-  let progress: GenerationProgress = { stage: 'queue', message: '正在确认 ComfyUI 任务状态…', connection: 'connecting' }
+  let progress: GenerationProgress = { stage: 'queue', message: 'Checking ComfyUI task status…', connection: 'connecting' }
   const report = (next: Partial<GenerationProgress>) => {
     progress = { ...progress, ...next }
     params.onProgress?.(progress)
@@ -1235,7 +1235,7 @@ async function trackComfyTask(params: {
     return new Promise((resolve, reject) => {
       const done = () => { clearTimeout(timer); ctrl.signal.removeEventListener('abort', stop); wakeWait = undefined }
       const finish = () => { done(); wakePending = false; resolve() }
-      const stop = () => { done(); reject(new DOMException('已停止跟踪', 'AbortError')) }
+      const stop = () => { done(); reject(new DOMException('Stopped tracking', 'AbortError')) }
       const timer = setTimeout(finish, Math.max(0, ms))
       wakeWait = finish
       ctrl.signal.addEventListener('abort', stop, { once: true })
@@ -1253,7 +1253,7 @@ async function trackComfyTask(params: {
       const headers = new Headers()
       if (apiKey.trim()) headers.set('Authorization', `Bearer ${apiKey.trim()}`)
       const res = await fetch(`${task.baseUrl}${path}`, { headers, signal: request.signal })
-      if (res.status === 401 || res.status === 403) throw new ComfyTaskError(`[ComfyUI] 访问被拒绝 (HTTP ${res.status})，请检查凭据和来源后恢复任务。`, task, 'auth')
+      if (res.status === 401 || res.status === 403) throw new ComfyTaskError(`[ComfyUI] Access denied (HTTP ${res.status}). Check your credentials and origin, then resume the task.`, task, 'auth')
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       return image ? await res.blob() : await res.json()
     } finally { clearTimeout(timer); ctrl.signal.removeEventListener('abort', stop) }
@@ -1271,11 +1271,11 @@ async function trackComfyTask(params: {
       if (!d || d.prompt_id !== task.promptId) return
       if (msg.type === 'executing' && d.node) {
         const title = workflow[d.node]?._meta?.title || workflow[d.node]?.class_type || d.node
-        report({ stage: 'running', message: `正在执行：${title}`, percent: undefined })
+        report({ stage: 'running', message: `Running: ${title}`, percent: undefined })
       } else if (msg.type === 'progress' && d.max > 0) {
-        report({ stage: 'running', message: `当前节点（${d.value}/${d.max}）`, percent: Math.round(d.value / d.max * 100) })
+        report({ stage: 'running', message: `Current node (${d.value}/${d.max})`, percent: Math.round(d.value / d.max * 100) })
       } else if (msg.type === 'execution_start' || msg.type === 'execution_cached' || msg.type === 'executed') {
-        report({ stage: 'running', message: msg.type === 'execution_cached' ? '正在复用已缓存节点…' : msg.type === 'executed' ? '节点已完成，继续执行工作流…' : 'ComfyUI 开始执行任务…', percent: undefined })
+        report({ stage: 'running', message: msg.type === 'execution_cached' ? 'Reusing cached nodes…' : msg.type === 'executed' ? 'Node finished, continuing the workflow…' : 'ComfyUI started the task…', percent: undefined })
       }
       if (['execution_success', 'execution_error', 'execution_interrupted'].includes(msg.type) || (msg.type === 'executing' && d.node === null)) {
         if (msg.type === 'execution_error' || msg.type === 'execution_interrupted') terminalFailure = [[msg.type, d]]
@@ -1301,7 +1301,7 @@ async function trackComfyTask(params: {
         try { item = (await read(`/history/${encodeURIComponent(task.promptId)}`))?.[task.promptId] } catch (error) {
           if (error instanceof ComfyTaskError) throw error
           checkTrackingSignal(ctrl.signal)
-          report({ message: '任务状态查询暂时失败，正在重试…' })
+          report({ message: 'Task status check failed temporarily, retrying…' })
           nextHistoryAt = Math.min(nextHistoryAt, Date.now() + 3000)
         }
         if (item?.status?.status_str === 'error') throw new ComfyTaskError(formatExecutionError(item.status.messages, workflow).text, task, 'failed')
@@ -1321,23 +1321,23 @@ async function trackComfyTask(params: {
             }
           }
           if (!outImg) {
-            if (item.status?.completed) throw new ComfyTaskError('[ComfyUI] 工作流完成但没有输出图片，请检查 SaveImage 节点。', task, 'failed')
+            if (item.status?.completed) throw new ComfyTaskError('[ComfyUI] The workflow finished but produced no output image. Check the SaveImage node.', task, 'failed')
             nextHistoryAt = Math.min(nextHistoryAt, Date.now() + 3000)
           } else {
-            report({ stage: 'download', message: '正在获取生成结果…', percent: undefined })
+            report({ stage: 'download', message: 'Fetching the generated image…', percent: undefined })
             const qs = new URLSearchParams({ filename: outImg.filename, subfolder: outImg.subfolder || '', type: outImg.type || 'output' })
             let blob: Blob | undefined
             try { blob = await read(`/view?${qs.toString()}`, true) } catch (error) {
               if (error instanceof ComfyTaskError) throw error
               checkTrackingSignal(ctrl.signal)
-              report({ message: '图片下载暂时失败，正在重试…' })
+              report({ message: 'Image download failed temporarily, retrying…' })
               nextHistoryAt = Math.min(nextHistoryAt, Date.now() + 3000)
             }
             if (blob) {
-              if (!blob.size || !blob.type.startsWith('image/')) throw new ComfyTaskError('[ComfyUI] 生成结果不是有效图片，可恢复后重新下载。', task)
+              if (!blob.size || !blob.type.startsWith('image/')) throw new ComfyTaskError('[ComfyUI] The generated result is not a valid image; resume the task to download it again.', task)
               const imageUrl = await blobToDataUrl(blob)
               checkTrackingSignal(ctrl.signal)
-              return { imageUrl, modelUsed: 'ComfyUI 工作流', providerUsed: 'comfyui' }
+              return { imageUrl, modelUsed: 'ComfyUI workflow', providerUsed: 'comfyui' }
             }
           }
         }
@@ -1348,14 +1348,14 @@ async function trackComfyTask(params: {
         try {
           const q = await read('/queue')
           const pending = (q?.queue_pending || []).findIndex((x: any) => x?.[1] === task.promptId)
-          if (pending >= 0) report({ stage: 'queue', message: `排队中，前方还有 ${pending + (q.queue_running?.length || 0)} 个任务`, percent: undefined })
+          if (pending >= 0) report({ stage: 'queue', message: `Queued, ${pending + (q.queue_running?.length || 0)} task(s) ahead`, percent: undefined })
           else if ((q?.queue_running || []).some((x: any) => x?.[1] === task.promptId)) {
-            if (progress.stage !== 'running') report({ stage: 'running', message: 'ComfyUI 正在执行任务…', percent: undefined })
-          } else report({ message: '暂未在队列或历史中找到任务，继续确认…', percent: undefined })
+            if (progress.stage !== 'running') report({ stage: 'running', message: 'ComfyUI is running the task…', percent: undefined })
+          } else report({ message: 'Task not found in the queue or history yet, still checking…', percent: undefined })
         } catch (error) {
           if (error instanceof ComfyTaskError) throw error
           checkTrackingSignal(ctrl.signal)
-          report({ message: '队列查询暂时失败，正在等待任务状态…' })
+          report({ message: 'Queue check failed temporarily, waiting for task status…' })
         }
       }
       await wait(Math.min(nextHistoryAt, queueRequested ? nextQueueAt : Infinity) - Date.now())
@@ -1363,8 +1363,8 @@ async function trackComfyTask(params: {
   } catch (error) {
     if (error instanceof ComfyTaskError) throw error
     const message = ctrl.signal.aborted
-      ? signal?.aborted ? '[ComfyUI] 已停止跟踪，后台任务继续执行，可恢复查看。' : '[ComfyUI] 等待结果超时，后台任务继续执行，可恢复查看。'
-      : error instanceof Error ? error.message : '[ComfyUI] 跟踪任务失败，可恢复查看。'
+      ? signal?.aborted ? '[ComfyUI] Stopped tracking; the background task keeps running and can be resumed.' : '[ComfyUI] Timed out waiting for the result; the background task keeps running and can be resumed.'
+      : error instanceof Error ? error.message : '[ComfyUI] Failed to track the task; it can be resumed.'
     throw new ComfyTaskError(message, task, ctrl.signal.aborted && !signal?.aborted ? 'timeout' : 'tracking')
   } finally {
     socket?.close()
@@ -1392,11 +1392,11 @@ async function generateWithComfyUi(params: {
   const timeoutSec = Math.max(60, cp.timeoutSec || 600)
   const parsedInfo = parseComfyWorkflowNodes(cp.workflowJson)
   if (!parsedInfo.valid) {
-    throw new Error(`[ComfyUI] ${parsedInfo.error || '工作流 JSON 无效'}`)
+    throw new Error(`[ComfyUI] ${parsedInfo.error || 'Invalid workflow JSON'}`)
   }
 
-  // 0. 预检：服务在线 + 节点/模型与本机匹配
-  report({ stage: 'check', message: '正在检查 ComfyUI 服务与模型…' })
+  // 0. Preflight: service is online + nodes/models match this machine
+  report({ stage: 'check', message: 'Checking the ComfyUI service and models…' })
   await testComfyConnection(baseUrl, apiKey)
   const schemas = await fetchComfyObjectInfo(baseUrl, apiKey, cp.workflowJson)
   const extraImageNodes = getWorkflowImages(cp.workflowJson, [cp.portraitNodeId, cp.costumeNodeId, cp.poseNodeId, cp.stitchedNodeId], schemas)
@@ -1410,29 +1410,29 @@ async function generateWithComfyUi(params: {
     ...extraImageNodes.filter((node) => extraImages[node.nodeId]?.url || (node.optional && node.role === 'character_sheet')).map((node) => node.nodeId),
   ], schemas)
   if (!check.ok) {
-    throw new Error(`[ComfyUI] 工作流与本机不匹配：\n${check.errors.join('\n')}`)
+    throw new Error(`[ComfyUI] The workflow does not match this machine:\n${check.errors.join('\n')}`)
   }
   const workflow: ComfyWorkflow = JSON.parse(check.fixedJson ?? selectedJson)
 
-  // 1. 按映射槽位上传参考图并注入节点
+  // 1. Upload reference images per mapped slot and inject them into nodes
   const slotUploads: Array<{ nodeId: string; src: string | null; prefix: string; label: string }> = [
     {
       nodeId: cp.portraitNodeId,
       src: recipe.portrait ? recipe.portrait.原图 || recipe.portrait.缩略图 : null,
       prefix: 'studio_portrait',
-      label: '人像',
+      label: 'portrait',
     },
     {
       nodeId: cp.costumeNodeId,
       src: recipe.costume ? recipe.costume.预览图 || recipe.costume.原图 || recipe.costume.缩略图 : null,
       prefix: 'studio_costume',
-      label: '服装',
+      label: 'costume',
     },
     {
       nodeId: cp.poseNodeId,
       src: recipe.pose ? poseImagePath(recipe.pose) : null,
       prefix: 'studio_pose',
-      label: '姿势',
+      label: 'pose',
     },
   ]
   const combinationError = validateReferenceCombinations(cp.workflowJson, [
@@ -1443,11 +1443,11 @@ async function generateWithComfyUi(params: {
 
   const invalidSlots = slotUploads.filter((slot) => slot.nodeId && slot.nodeId !== 'none' && !parsedInfo.imageNodes.some((node) => node.id === slot.nodeId))
   if (invalidSlots.length) {
-    throw new Error(`[ComfyUI] ${invalidSlots.map((slot) => slot.label).join('、')}节点映射已失效，请重新识别或选择节点`)
+    throw new Error(`[ComfyUI] The node mapping for ${invalidSlots.map((slot) => slot.label).join(', ')} is no longer valid. Re-detect or select the nodes again`)
   }
   const missingSlots = slotUploads.filter((slot) => slot.nodeId && slot.nodeId !== 'none' && !slot.src && parsedInfo.imageNodes.find((node) => node.id === slot.nodeId)?.emptyValue === undefined)
   if (missingSlots.length) {
-    throw new Error(`[ComfyUI] 请先选择或上传：${missingSlots.map((slot) => slot.label).join('、')}`)
+    throw new Error(`[ComfyUI] Select or upload first: ${missingSlots.map((slot) => slot.label).join(', ')}`)
   }
 
   for (const slot of slotUploads) {
@@ -1458,9 +1458,9 @@ async function generateWithComfyUi(params: {
         workflow[slot.nodeId].inputs.image = emptyValue
         continue
       }
-      throw new Error(`当前工作流需要「${slot.label}」参考图（节点 ${slot.nodeId}），请先在图库中选择`)
+      throw new Error(`The current workflow needs a ${slot.label} reference image (node ${slot.nodeId}). Select one in the gallery first`)
     }
-    report({ stage: 'upload', message: `正在上传${slot.label}参考图…` })
+    report({ stage: 'upload', message: `Uploading ${slot.label} reference image…` })
     workflow[slot.nodeId].inputs.image = await uploadImageToComfy(baseUrl, slot.src, slot.prefix, apiKey)
   }
 
@@ -1470,17 +1470,17 @@ async function generateWithComfyUi(params: {
       if (node.optional && node.role === 'character_sheet') workflow[node.nodeId].inputs.image = '无'
       continue
     }
-    report({ stage: 'upload', message: `正在上传${node.label}…` })
+    report({ stage: 'upload', message: `Uploading ${node.label}…` })
     workflow[node.nodeId].inputs.image = await uploadImageToComfy(baseUrl, image.url, 'studio_reference', apiKey)
   }
 
   if (cp.stitchedNodeId && cp.stitchedNodeId !== 'none' && workflow[cp.stitchedNodeId]?.inputs) {
-    report({ stage: 'upload', message: '正在上传参考拼图…' })
+    report({ stage: 'upload', message: 'Uploading the reference collage…' })
     const stitchedDataUrl = await stitchRecipeCanvas(recipe)
     workflow[cp.stitchedNodeId].inputs.image = await uploadImageToComfy(baseUrl, stitchedDataUrl, 'studio_stitched', apiKey)
   }
 
-  // 2. 注入提示词节点
+  // 2. Inject the prompt node
   if (cp.promptNodeId && cp.promptNodeId !== 'none' && workflow[cp.promptNodeId]?.inputs) {
     const inputs = workflow[cp.promptNodeId].inputs
     for (const field of ['prompt', 'text', 'string', 'positive']) {
@@ -1491,7 +1491,7 @@ async function generateWithComfyUi(params: {
     }
   }
 
-  // 3. 随机化种子
+  // 3. Randomize the seed
   if (cp.randomizeSeed) {
     const nextSeed = Math.floor(Math.random() * 90000000000000) + 1000000
     for (const node of Object.values<any>(workflow)) {
@@ -1507,7 +1507,7 @@ async function generateWithComfyUi(params: {
   checkTrackingSignal(params.signal)
   const clientId = `pose_studio_${crypto.randomUUID()}`
   const submittedAt = Date.now()
-  report({ stage: 'queue', message: '正在提交工作流…' })
+  report({ stage: 'queue', message: 'Submitting the workflow…' })
   // Subscribe before submission; HTTP reconciliation covers events received before prompt_id is known.
   const socket = openComfySocket({ baseUrl, clientId }, apiKey)
   try {
@@ -1538,7 +1538,7 @@ async function generateWithComfyUi(params: {
     if (typeof promptJson?.prompt_id !== 'string' || !promptJson.prompt_id) throw new ComfySubmissionUnknownError()
     const task: ComfyTaskHandle = { provider: 'comfyui', promptId: promptJson.prompt_id, clientId, baseUrl, submittedAt }
     try { await params.onSubmitted?.(task) } catch {
-      throw new ComfyTaskError('[ComfyUI] 任务已提交，但保存恢复记录失败。请保留任务编号后恢复，勿重复提交。', task, 'storage')
+      throw new ComfyTaskError('[ComfyUI] The task was submitted, but saving the recovery record failed. Keep the task ID and resume it; do not resubmit.', task, 'storage')
     }
     return await trackComfyTask({ task, apiKey, timeoutSec, onProgress: params.onProgress, signal: params.signal }, workflow, socket)
   } finally { socket.close() }
@@ -1559,7 +1559,7 @@ export async function generateCharacterImage(params: {
   const apiKey = pCfg.apiKey.trim()
 
   if (provider !== 'comfyui' && !apiKey) {
-    throw new Error(`请先配置 ${PROVIDER_META[provider].name} 的 API Key`)
+    throw new Error(`Configure the ${PROVIDER_META[provider].name} API key first`)
   }
 
   if (provider === 'pixai') return generateWithPixAi(params)
@@ -1574,12 +1574,12 @@ export async function generateCharacterImage(params: {
   ].filter(Boolean) as string[]
 
   if (!rawSources.length) {
-    throw new Error('请先选择或上传至少 1 张参考图')
+    throw new Error('Select or upload at least 1 reference image first')
   }
 
   const model = pCfg.model === 'custom' ? pCfg.customModel.trim() : pCfg.model
   if (provider !== 'comfyui' && !model) {
-    throw new Error('请选择或填写有效的模型名称')
+    throw new Error('Select or enter a valid model name')
   }
 
   const baseUrl = (pCfg.baseUrl.trim() || PROVIDER_META[provider].defaultBaseUrl).replace(/\/+$/, '')
@@ -1588,10 +1588,10 @@ export async function generateCharacterImage(params: {
     return generateWithComfyUi({ recipe, prompt, config, baseUrl, apiKey, onProgress, onSubmitting: params.onSubmitting, onSubmitted: params.onSubmitted, signal: params.signal })
   }
 
-  // 判断当前请求是否需要转换为本地 Base64：
-  // 1) 用户显式选择了 base64 模式
-  // 2) 或者勾选了「附带三合一 Canvas 合成图」（本地动态绘制无公网 URL）
-  // 3) 或者使用 Gemini Native 原生接口 / OpenAI multipart/form-data 模式
+  // Decide whether this request needs images converted to local Base64:
+  // 1) the user explicitly chose base64 mode
+  // 2) or checked "Include the 3-in-1 canvas composite" (drawn locally, so it has no public URL)
+  // 3) or is using the Gemini Native API / OpenAI multipart/form-data mode
   const needBase64 =
     config.imagePassMode === 'base64' ||
     config.sendStitchedSheet ||
@@ -1610,7 +1610,7 @@ export async function generateCharacterImage(params: {
   let json: any
 
   // =========================================================================
-  // 协议 1: OpenAI GPT Image (gpt-image-2.5 / gpt-image-2 / gpt-image-1.5 / 1)
+  // Protocol 1: OpenAI GPT Image (gpt-image-2.5 / gpt-image-2 / gpt-image-1.5 / 1)
   // =========================================================================
   if (provider === 'gpt') {
     const g = config.gptParams
@@ -1618,7 +1618,7 @@ export async function generateCharacterImage(params: {
     const v1 = baseUrl.endsWith('/v1') ? baseUrl : `${baseUrl}/v1`
 
     if (g.endpointMode === 'images_edits_json') {
-      // OpenAI 最新 /v1/images/edits JSON 协议：直接传 images: [{ image_url: "https://..." }]，无需上传文件流！
+      // Latest OpenAI /v1/images/edits JSON protocol: pass images: [{ image_url: "https://..." }] directly, no file stream upload needed
       const payload: Record<string, any> = {
         model,
         prompt,
@@ -1645,7 +1645,7 @@ export async function generateCharacterImage(params: {
       )
       json = await res.json()
     } else if (g.endpointMode === 'images_edits') {
-      // 传统 /v1/images/edits (multipart/form-data 二进制文件上传)
+      // Classic /v1/images/edits (multipart/form-data binary file upload)
       const fd = new FormData()
       fd.append('model', model)
       fd.append('prompt', prompt)
@@ -1670,7 +1670,7 @@ export async function generateCharacterImage(params: {
       )
       json = await res.json()
     } else if (g.endpointMode === 'responses') {
-      // OpenAI Responses API (/v1/responses) 支持直接传 HTTPS image_url 或 Base64
+      // OpenAI Responses API (/v1/responses) accepts an HTTPS image_url or Base64 directly
       const inputContent = [
         ...allImageRefs.map((ref) => ({ type: 'input_image', image_url: ref })),
         { type: 'input_text', text: prompt },
@@ -1700,7 +1700,7 @@ export async function generateCharacterImage(params: {
       )
       json = await res.json()
     } else {
-      // 兼容中转站 Chat Completions，支持直接传 HTTPS URL
+      // Compatible with relay-service Chat Completions; accepts HTTPS URLs directly
       const content = [
         { type: 'text', text: prompt },
         ...allImageRefs.map((ref) => ({ type: 'image_url', image_url: { url: ref } })),
@@ -1725,7 +1725,7 @@ export async function generateCharacterImage(params: {
     }
   }
   // =========================================================================
-  // 协议 2: Google Gemini 原生 / Nano Banana
+  // Protocol 2: Google Gemini native / Nano Banana
   // =========================================================================
   else if (provider === 'gemini') {
     const gm = config.geminiParams
@@ -1791,7 +1791,7 @@ export async function generateCharacterImage(params: {
     }
   }
   // =========================================================================
-  // 协议 3: 阿里云百炼 Qwen-Image (DashScope multimodal-generation)
+  // Protocol 3: Alibaba Cloud Model Studio Qwen-Image (DashScope multimodal-generation)
   // =========================================================================
   else if (provider === 'qwen') {
     const qw = config.qwenParams
@@ -1799,7 +1799,7 @@ export async function generateCharacterImage(params: {
       ? baseUrl
       : `${baseUrl.replace(/\/api\/v1$/, '')}/api/v1/services/aigc/multimodal-generation/generation`
 
-    // Qwen-Image 原生支持直接传入公网 HTTPS URL 或 Base64 Data URL: {"image": "https://..."}
+    // Qwen-Image natively accepts a public HTTPS URL or a Base64 data URL: {"image": "https://..."}
     const content = [
       ...imageRefs.map((ref) => ({ image: ref })),
       { text: prompt },
@@ -1837,7 +1837,7 @@ export async function generateCharacterImage(params: {
     json = await res.json()
   }
   // =========================================================================
-  // 协议 4: 字节火山方舟 Doubao Seedream (/api/v3/images/generations)
+  // Protocol 4: ByteDance Volcano Ark Doubao Seedream (/api/v3/images/generations)
   // =========================================================================
   else {
     const db = config.doubaoParams
@@ -1861,7 +1861,7 @@ export async function generateCharacterImage(params: {
         body: JSON.stringify({
           model,
           prompt,
-          image: allImageRefs, // Seedream 4.0 / 4.5 / 5.0 原生支持传入多张参考图 URL 数组或 Base64 数组
+          image: allImageRefs, // Seedream 4.0 / 4.5 / 5.0 natively accept an array of reference image URLs or Base64 strings
           size: db.size,
           sequential_image_generation: db.sequentialImageGeneration,
           watermark: db.watermark,
@@ -1878,7 +1878,7 @@ export async function generateCharacterImage(params: {
       json?.error?.message ||
       json?.message ||
       json?.code ||
-      `请求失败 (HTTP ${res.status})`
+      `Request failed (HTTP ${res.status})`
     throw new Error(`[${PROVIDER_META[provider].shortName}] ${errMsg}`)
   }
 
@@ -1888,7 +1888,7 @@ export async function generateCharacterImage(params: {
       json?.choices?.[0]?.message?.content ||
       json?.output?.choices?.[0]?.message?.content?.[0]?.text ||
       JSON.stringify(json).slice(0, 260)
-    throw new Error(`接口已响应但未解析到图片输出：${fallbackText}`)
+    throw new Error(`The API responded, but no image output could be parsed: ${fallbackText}`)
   }
 
   return { imageUrl, modelUsed: model, providerUsed: provider }

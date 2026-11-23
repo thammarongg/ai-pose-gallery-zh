@@ -1,4 +1,4 @@
-"""从固定快照重建ギア动漫元数据；不下载或镜像图片。"""
+"""Rebuild Gia anime metadata from a pinned snapshot; does not download or mirror images."""
 import hashlib
 import json
 from pathlib import Path
@@ -17,12 +17,12 @@ def sha(path):
 
 def main():
     if sha(ROOT / "data/gia-anime/costume-anime.json") != "7a6b353c2a57ed6064863553fb122d6cc732e4f390d6babd46d0e81f14d47f87":
-        raise ValueError("快照哈希不符，请先审核上游修订")
+        raise ValueError("Snapshot hash mismatch; review the upstream revision first")
     base = {r["id"]: r for r in json.loads((ROOT / "data/costume-zh.json").read_text(encoding="utf-8"))}
     snapshot = ROOT / "data/gia-anime/costume-anime.json"
     rows = json.loads(snapshot.read_text(encoding="utf-8"))
     if len(rows) != 1320 or len({r["id"] for r in rows}) != 1320:
-        raise ValueError("动漫快照必须为1320个唯一ID")
+        raise ValueError("Anime snapshot must contain 1320 unique IDs")
     anime = []
     for row in rows:
         rid = row["id"]
@@ -32,7 +32,7 @@ def main():
         for field, original, prefix, ext in [("缩略图", "サムネ", "thumbs", "webp"), ("预览图", "画像", "img", "webp"), ("原图", "原寸", "png", "png")]:
             expected = f"{prefix}/{rid}.{ext}"
             if row[original] != expected:
-                raise ValueError(f"意外图片路径: {rid}")
+                raise ValueError(f"Unexpected image path: {rid}")
             item[field] = ANIME_ORIGIN + expected
         item["检索"] += f" gia-anime {rid} ギア 动漫"
         anime.append(item)

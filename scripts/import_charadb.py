@@ -1,7 +1,7 @@
-"""更新 CharaDB 公开版服装元数据（不下载图片）。
+"""Update the public CharaDB costume metadata (does not download images).
 
 python scripts/import_charadb.py [--revision <Git commit SHA>]
-默认离线从已提交快照重建。指定 SHA 时从官方仓库更新，须先补齐中文名称。
+By default, rebuilds offline from the committed snapshot. With a SHA, updates from the official repo; Chinese names must be filled in first.
 """
 import argparse
 import csv
@@ -28,17 +28,17 @@ CATEGORIES = dict(zip(
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--revision", help="官方仓库完整40位提交SHA")
+    parser.add_argument("--revision", help="Full 40-character commit SHA of the official repo")
     args = parser.parse_args()
     names = json.loads((DATA / "names-zh.json").read_text(encoding="utf-8"))
     if args.revision:
         if not re.fullmatch(r"[0-9a-f]{40}", args.revision):
-            parser.error("revision 必须是完整提交 SHA")
+            parser.error("revision must be a full commit SHA")
         url = f"https://raw.githubusercontent.com/taki-ttt/charadb/{args.revision}/data/items_public.json"
         with urllib.request.urlopen(url, timeout=30) as response:
             raw = response.read(2_000_001)
         if len(raw) > 2_000_000:
-            raise ValueError("目录过大")
+            raise ValueError("Catalog is too large")
         outfits = [r for r in json.loads(raw) if r.get("set") == "outfit"]
         provenance = {"repository": "https://github.com/taki-ttt/charadb", "revision": args.revision,
                       "source": url, "source_sha256": hashlib.sha256(raw).hexdigest()}
@@ -46,19 +46,19 @@ def main():
         provenance = json.loads((DATA / "source.json").read_text(encoding="utf-8"))
         snapshot = (DATA / "outfits-public.json").read_bytes()
         if hashlib.sha256(snapshot).hexdigest() != provenance["outfits_sha256"]:
-            raise ValueError("服装快照哈希不符，请从审核后的官方提交重新导入")
+            raise ValueError("Costume snapshot hash mismatch; re-import from a reviewed official commit")
         outfits = json.loads(snapshot)
     ids = [r["id"] for r in outfits]
     if len(ids) != len(set(ids)) or not ids:
-        raise ValueError("空目录或重复ID")
+        raise ValueError("Empty catalog or duplicate IDs")
     output = []
     for row in outfits:
         rid = row["id"]
         if not re.fullmatch(r"O\d{3}", rid) or row.get("tier", "public") != "public" or row["cat"] not in CATEGORIES:
-            raise ValueError(f"未知或非公开条目: {rid}")
-        name = names[rid]  # 新条目必须人工翻译，不能静默漏收。
+            raise ValueError(f"Unknown or non-public entry: {rid}")
+        name = names[rid]  # New entries must be translated by hand; never drop them silently.
         if re.search(r"[\u3040-\u30ff]", name):
-            raise ValueError(f"中文名仍含日文: {rid}")
+            raise ValueError(f"Chinese name still contains Japanese: {rid}")
         category = CATEGORIES[row["cat"]]
         tags = row["tags"]
         sensitive = row["cat"] == "水着" or bool(re.search(r"bikini|swimsuit|playboy bunny|cleavage|see-through|micro bikini|underwear|lingerie|succubus|naked", tags))

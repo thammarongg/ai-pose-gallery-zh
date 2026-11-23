@@ -67,14 +67,14 @@
     --border: oklch(0.922 0 0);
     --input: oklch(0.922 0 0);
     --ring: oklch(0.708 0 0);
-    /* 图表色：1 报纸红（主指标）2 微信绿 3 金色（会员）4 蓝 5 紫 */
+    /* Chart colors: 1 newspaper red (primary metric), 2 WeChat green, 3 gold (membership), 4 blue, 5 purple */
     --chart-1: oklch(0.58 0.19 25);
     --chart-2: oklch(0.68 0.17 150);
     --chart-3: oklch(0.76 0.13 75);
     --chart-4: oklch(0.6 0.15 250);
     --chart-5: oklch(0.6 0.15 300);
     --radius: 0.625rem;
-    /* 参考 linux-do/cdk：侧边栏 gray-50 底色、无边框，选中项 gray-100 */
+    /* Based on linux-do/cdk: sidebar gray-50 background, no border, active item gray-100 */
     --sidebar: rgb(249, 250, 251);
     --sidebar-foreground: oklch(0.145 0 0);
     --sidebar-primary: oklch(0.205 0 0);
@@ -133,7 +133,7 @@
     @apply font-sans;
     }
 }
-/* 选中菜单加粗 */
+/* Bold the active menu item */
 [data-slot="sidebar-menu-button"][data-active="true"] {
   font-weight: 600;
 }

@@ -68,7 +68,7 @@ export function AppHeader() {
           variant={safeMode ? 'outline' : 'secondary'}
           size="sm"
           onClick={toggleSafeMode}
-          title={safeMode ? '当前已开启安全模式（已隐藏 18+ 敏感内容），点击可解锁完整图库' : '当前已显示 18+ 完整图库，点击可切回安全模式'}
+          title={safeMode ? 'Safe mode is on (18+ content hidden). Click to unlock the full gallery.' : 'Showing the full 18+ gallery. Click to return to safe mode.'}
           className={
             safeMode
               ? 'border-emerald-500/30 bg-emerald-500/5 text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-400'
@@ -76,17 +76,17 @@ export function AppHeader() {
           }
         >
           <ShieldCheckIcon className="size-3.5" />
-          <span className="hidden @2xl/header:inline">{safeMode ? '安全模式 (SFW)' : '18+ 完整模式'}</span>
+          <span className="hidden @2xl/header:inline">{safeMode ? 'Safe mode (SFW)' : '18+ full mode'}</span>
           <span className="@2xl/header:hidden">{safeMode ? 'SFW' : '18+'}</span>
         </Button>
         <Button variant="outline" size="sm" onClick={handleRandom} className="hidden @3xl/header:inline-flex">
           <DicesIcon className="size-3.5" />
-          随机捏人
+          Randomize
         </Button>
         <Button size="sm" asChild>
-          <Link to="/studio" aria-label={`AI 合成台，已选 ${selectedCount} 项参考图`}>
+          <Link to="/studio" aria-label={`AI Studio, ${selectedCount} reference images selected`}>
             <SparklesIcon className="size-3.5" />
-            <span className="hidden @lg/header:inline">AI 合成台</span>
+            <span className="hidden @lg/header:inline">AI Studio</span>
             {selectedCount > 0 && (
               <span className="ml-1 rounded-full bg-primary-foreground/20 px-1.5 py-0.2 text-[11px] font-bold">
                 {selectedCount}/3

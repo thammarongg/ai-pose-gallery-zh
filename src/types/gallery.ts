@@ -1,6 +1,6 @@
 export interface PoseItem {
   source?: 'upload'
-  /** 是否使用灰阶深度图（Depth Map）代替素体白模 */
+  /** Whether to use a grayscale depth map instead of the plain mannequin */
   useDepth?: boolean
   id: string
   体系: string
@@ -113,9 +113,9 @@ export interface ComfyUiParams {
   poseNodeId: string
   stitchedNodeId: string
   randomizeSeed: boolean
-  /** 单次生成最长等待秒数 */
+  /** Maximum wait in seconds for a single generation */
   timeoutSec: number
-  /** 配置结构版本，用于迁移旧版默认值 */
+  /** Config schema version, used to migrate old defaults */
   configVersion?: number
 }
 

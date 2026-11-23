@@ -42,6 +42,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 // oxlint-disable-next-line react/only-export-components
 export function useTheme() {
   const ctx = useContext(ThemeContext)
-  if (!ctx) throw new Error('useTheme 必须在 ThemeProvider 内使用')
+  if (!ctx) throw new Error('useTheme must be used within a ThemeProvider')
   return ctx
 }

@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""把日文/英文数据回填为中文：
+"""Backfill the Japanese/English source data into Chinese:
 - Pose:     data/pose-zh.json / meta-zh.json
 - Costume:  data/costume-zh.json / costume-meta-zh.json
 - Portrait: data/portrait-zh.json / portrait-meta-zh.json
-- 对照表:   data/translations.csv
+- Glossary: data/translations.csv
 
-用法（在仓库根目录）: python3 scripts/apply_translation.py
+Usage (from the repo root): python3 scripts/apply_translation.py
 """
 import csv
 import json
@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
 
 # ==============================================================================
-# 1. POSE 翻译
+# 1. POSE translation
 # ==============================================================================
 with open(os.path.join(DATA, "pose.json"), encoding="utf-8") as f:
     pose_data = json.load(f)
@@ -36,7 +36,7 @@ pose_maps = {
 missing = {k: sorted({x.get(k) for x in pose_data} - set(m)) for k, m in pose_maps.items()}
 bad = {k: v for k, v in missing.items() if v}
 if bad:
-    print("!! Pose 缺失译词：")
+    print("!! Pose: missing translations:")
     for k, v in bad.items():
         for s in v:
             print(f"  [{k}] {s}")
@@ -62,7 +62,7 @@ with open(os.path.join(DATA, "meta-zh.json"), "w", encoding="utf-8") as f:
     json.dump({"体系分类": [i18n.SYSTEM[s] for s in pose_meta["lines"]]}, f, ensure_ascii=False, indent=2)
 
 # ==============================================================================
-# 2. COSTUME 翻译
+# 2. COSTUME translation
 # ==============================================================================
 costume_path = os.path.join(DATA, "costume.json")
 costume_out = []
@@ -75,7 +75,7 @@ if os.path.exists(costume_path):
     missing_cats = sorted({x["カテゴリ"] for x in costume_data} - set(i18n.COSTUME_CATEGORY))
     missing_words = sorted({w for x in costume_data for w in x["キーワード"].split()} - set(i18n.COSTUME_WORD_ALL))
     if missing_cats or missing_words:
-        print("!! Costume 缺失译词：", missing_cats, missing_words)
+        print("!! Costume: missing translations:", missing_cats, missing_words)
         sys.exit(1)
 
     for x in costume_data:
@@ -112,7 +112,7 @@ if os.path.exists(costume_path):
         )
 
 # ==============================================================================
-# 3. PORTRAIT 翻译
+# 3. PORTRAIT translation
 # ==============================================================================
 portrait_path = os.path.join(DATA, "portrait.json")
 portrait_out = []
@@ -126,7 +126,7 @@ if os.path.exists(portrait_path):
     missing_hair = sorted({x["hair"] for x in portrait_data} - set(i18n.PORTRAIT_HAIR))
     missing_style = sorted({x.get("style", "") for x in portrait_data} - set(i18n.PORTRAIT_STYLE))
     if missing_sec or missing_hair or missing_style:
-        print("!! Portrait 缺失译词：", missing_sec, missing_hair, missing_style)
+        print("!! Portrait: missing translations:", missing_sec, missing_hair, missing_style)
         sys.exit(1)
 
     rank_set = set(portrait_rank.get("top", {}).get("総合", []))
@@ -180,7 +180,7 @@ if os.path.exists(portrait_path):
         )
 
 # ==============================================================================
-# 4. 导出双语对照表 translations.csv
+# 4. Export the bilingual glossary translations.csv
 # ==============================================================================
 with open(os.path.join(DATA, "translations.csv"), "w", encoding="utf-8-sig", newline="") as f:
     w = csv.writer(f)
@@ -211,6 +211,6 @@ with open(os.path.join(DATA, "translations.csv"), "w", encoding="utf-8-sig", new
         for jp in sorted(i18n.PORTRAIT_STYLE):
             w.writerow(["人像:发型", jp or "(空/默认)", i18n.PORTRAIT_STYLE[jp], style_cnt[jp]])
 
-print(f"OK 姿势记录数: {len(pose_out)}, 服装记录数: {len(costume_out)}, 人像记录数: {len(portrait_out)}")
-print("OK 合计翻译记录数:", len(pose_out) + len(costume_out) + len(portrait_out))
+print(f"OK pose records: {len(pose_out)}, costume records: {len(costume_out)}, portrait records: {len(portrait_out)}")
+print("OK total translated records:", len(pose_out) + len(costume_out) + len(portrait_out))
 

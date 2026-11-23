@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""AI 角色三合一参考图集 ComfyUI 插件核心模块。"""
+"""Core module of the AI character 3-in-1 reference gallery ComfyUI plugin."""
 
 from .nodes import NODE_CLASS_MAPPINGS, NODE_DISPLAY_NAME_MAPPINGS
 from .routes import register_routes

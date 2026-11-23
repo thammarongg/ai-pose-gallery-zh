@@ -10,12 +10,12 @@ export type ComfyConnectionState = {
 }
 
 export const COMFY_CONNECTION_LABELS: Record<ComfyConnectionState['status'], string> = {
-  notconfigured: '未配置地址', unchecked: '尚未检测', checking: '检测中…', connected: 'HTTP 可达', error: '连接失败', offline: '浏览器离线',
+  notconfigured: 'No address set', unchecked: 'Not checked yet', checking: 'Checking…', connected: 'HTTP reachable', error: 'Connection failed', offline: 'Browser offline',
 }
 const TOAST_ID = 'comfy-connection-test'
 const isOffline = () => navigator.onLine === false
 
-// 根 Provider 持有唯一检测器，页面只注册是否需要检测，不影响生成任务的 WebSocket。
+// The root Provider owns the single checker; pages only register whether they need checking, and the generation task's WebSocket is unaffected.
 export function useComfyConnection(baseUrl: string, apiKey: string, enabled: boolean) {
   const scope = useMemo(() => Symbol(baseUrl ? apiKey ? 'authenticated-endpoint' : 'anonymous-endpoint' : 'unconfigured-endpoint'), [baseUrl, apiKey])
   const [saved, setSaved] = useState<{ scope: symbol; value: ComfyConnectionState }>()
@@ -46,33 +46,33 @@ export function useComfyConnection(baseUrl: string, apiKey: string, enabled: boo
     const startedEpoch = epoch.current
     request.current = { controller, epoch: startedEpoch, manual }
     setSaved((previous) => ({ scope, value: { ...(previous?.scope === scope ? previous.value : {}), status: 'checking', error: undefined } }))
-    if (manual) toast.loading('正在检测 ComfyUI HTTP 连接…', { id: TOAST_ID })
+    if (manual) toast.loading('Checking the ComfyUI HTTP connection…', { id: TOAST_ID })
     const timeout = setTimeout(() => controller.abort('timeout'), 8000)
     const publish = (value: ComfyConnectionState) => {
       if (epoch.current !== startedEpoch) return
       setSaved({ scope, value })
       if (manual) {
-        if (value.status === 'connected') toast.success(`HTTP 连接成功：${value.info}`, { id: TOAST_ID })
+        if (value.status === 'connected') toast.success(`HTTP connection OK: ${value.info}`, { id: TOAST_ID })
         else toast.error(value.error || COMFY_CONNECTION_LABELS[value.status], { id: TOAST_ID, duration: 10000 })
       }
     }
     try {
       const response = await comfyFetch(normalizeComfyBase(baseUrl), '/system_stats', { signal: controller.signal }, apiKey, 8000)
       if (!response.ok) {
-        publish({ status: 'error', checkedAt: Date.now(), error: response.status === 401 || response.status === 403 ? `鉴权失败（HTTP ${response.status}），请检查 API Key / 鉴权设置` : `HTTP ${response.status}，请检查 ComfyUI 服务与代理` })
+        publish({ status: 'error', checkedAt: Date.now(), error: response.status === 401 || response.status === 403 ? `Authentication failed (HTTP ${response.status}). Check your API key / auth settings` : `HTTP ${response.status}. Check the ComfyUI service and proxy` })
         return
       }
       const data = await response.json()
       controller.signal.throwIfAborted()
       if (!data?.system || typeof data.system !== 'object' || Array.isArray(data.system)) {
-        publish({ status: 'error', checkedAt: Date.now(), error: '响应不是 ComfyUI system_stats 格式，请检查地址' })
+        publish({ status: 'error', checkedAt: Date.now(), error: 'The response is not in ComfyUI system_stats format. Check the address' })
         return
       }
-      // 只展示允许的版本字符，避免后端响应或错误文本带出凭据。
-      const version = typeof data.system.comfyui_version === 'string' && /^[\d.a-zA-Z_-]{1,40}$/.test(data.system.comfyui_version) && (!apiKey.trim() || !data.system.comfyui_version.includes(apiKey.trim())) ? data.system.comfyui_version : '未知版本'
+      // Only show allowed version characters so the backend response or error text cannot leak credentials.
+      const version = typeof data.system.comfyui_version === 'string' && /^[\d.a-zA-Z_-]{1,40}$/.test(data.system.comfyui_version) && (!apiKey.trim() || !data.system.comfyui_version.includes(apiKey.trim())) ? data.system.comfyui_version : 'unknown version'
       publish({ status: 'connected', checkedAt: Date.now(), info: `ComfyUI ${version}` })
     } catch {
-      publish({ status: isOffline() ? 'offline' : 'error', checkedAt: Date.now(), error: controller.signal.reason === 'timeout' ? '连接检测超时（8 秒），请检查 ComfyUI 是否忙碌或无响应' : '无法读取 ComfyUI 状态，请检查服务、地址、跨域和本地网络访问权限' })
+      publish({ status: isOffline() ? 'offline' : 'error', checkedAt: Date.now(), error: controller.signal.reason === 'timeout' ? 'Connection check timed out (8 seconds). Check whether ComfyUI is busy or unresponsive' : 'Cannot read ComfyUI status. Check the service, address, CORS, and local network access permission' })
     } finally {
       clearTimeout(timeout)
       if (request.current?.epoch === startedEpoch) request.current = null

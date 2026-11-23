@@ -20,7 +20,7 @@ import { useStudio } from '@/store/studioStore'
 import { referenceImageUrl } from '@/lib/recipeImages'
 
 export const Route = createFileRoute('/')({
-  staticData: { title: '图库总览' },
+  staticData: { title: 'Gallery Overview' },
   loader: ({ context }) =>
     Promise.all([
       context.queryClient.ensureQueryData(posesQuery),
@@ -42,44 +42,44 @@ function DashboardPage() {
 
   return (
     <>
-      <PageHeader title="AI 角色参考库" />
+      <PageHeader title="AI Character Reference Library" />
 
-      {/* 核心数据指标卡片 */}
+      {/* Key metric cards */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard
-          title="总参考图"
+          title="Total references"
           value={totalImages.toLocaleString('zh-CN')}
           icon={<LayersIcon />}
-          desc="11,568 本地高清图"
+          desc="11,568 local HD images"
         />
         <StatCard
-          title="动作姿势 (Pose)"
-          value={`${posesData.groups.length} 组`}
+          title="Poses"
+          value={`${posesData.groups.length} groups`}
           icon={<PersonStandingIcon />}
-          desc={`${posesData.items.length} 张 · 白模/深度`}
+          desc={`${posesData.items.length} images · mannequin/depth`}
         />
         <StatCard
-          title="服装穿搭 (Costume)"
-          value={`${costumes.length.toLocaleString('zh-CN')} 套`}
+          title="Costumes"
+          value={`${costumes.length.toLocaleString('zh-CN')} sets`}
           icon={<ShirtIcon />}
-          desc="现实 1,407 · 二次元 440"
+          desc="Real-world 1,407 · Anime 440"
         />
         <StatCard
-          title="人像颜值 (Portrait)"
-          value={`${portraits.length.toLocaleString('zh-CN')} 张`}
+          title="Portraits"
+          value={`${portraits.length.toLocaleString('zh-CN')} images`}
           icon={<UserRoundIcon />}
-          desc="CC0 协议 · 51 款发型"
+          desc="CC0 license · 51 hairstyles"
         />
       </div>
 
-      {/* 三大核心图库入口卡片 */}
+      {/* Entry cards for the three core galleries */}
       <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
         <Link
           to="/poses"
           className="group flex flex-col justify-between rounded-[20px] bg-muted p-4 transition hover:bg-muted/70"
         >
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold">🕺 动作姿势库</h2>
+            <h2 className="text-base font-semibold">🕺 Pose Library</h2>
             <Badge variant="secondary">1,439</Badge>
           </div>
           <div className="mt-3 grid grid-cols-4 gap-1.5">
@@ -100,7 +100,7 @@ function DashboardPage() {
           className="group flex flex-col justify-between rounded-[20px] bg-muted p-4 transition hover:bg-muted/70"
         >
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold">👗 服装穿搭库</h2>
+            <h2 className="text-base font-semibold">👗 Costume Library</h2>
             <Badge variant="secondary">{costumes.length.toLocaleString('zh-CN')}</Badge>
           </div>
           <div className="mt-3 grid grid-cols-4 gap-1.5">
@@ -121,7 +121,7 @@ function DashboardPage() {
           className="group flex flex-col justify-between rounded-[20px] bg-muted p-4 transition hover:bg-muted/70"
         >
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold">👤 人像颜值库</h2>
+            <h2 className="text-base font-semibold">👤 Portrait Library</h2>
             <Badge variant="secondary">1,499</Badge>
           </div>
           <div className="mt-3 grid grid-cols-4 gap-1.5">
@@ -138,16 +138,16 @@ function DashboardPage() {
         </Link>
       </div>
 
-      {/* 热门人像 Top10 速选区 */}
+      {/* Quick picks: top 10 popular portraits */}
       <section className="rounded-[20px] bg-muted p-4">
         <div className="flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-1.5 text-sm font-semibold sm:text-base">
             <FlameIcon className="size-4 text-orange-500" />
-            热门人像 Top 10
+            Top 10 Popular Portraits
           </h2>
           <Button variant="ghost" size="sm" asChild>
             <Link to="/portraits">
-              全部
+              All
               <ArrowRightIcon className="size-3.5" />
             </Link>
           </Button>
@@ -189,10 +189,10 @@ function DashboardPage() {
         </div>
       </section>
 
-      {/* 底部免责声明提示条 */}
+      {/* Footer disclaimer banner */}
       <footer className="rounded-[18px] border border-border/60 bg-muted/50 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-        <strong className="text-foreground">⚠️ 免责声明：</strong>
-        本站原有姿势与现实服饰参考图源自 X 创作者{' '}
+        <strong className="text-foreground">⚠️ Disclaimer:</strong>{' '}
+        The original pose and real-world costume references on this site were shared publicly by X creator{' '}
         <a
           href="https://x.com/giaaibusi"
           target="_blank"
@@ -200,11 +200,11 @@ function DashboardPage() {
           className="underline hover:text-foreground"
         >
           ギア (@giaaibusi)
-        </a>{' '}
-        公开分享。新增二次元服装来自 たき AI · CharaDB，仅收录元数据，图片从来源站点读取，各素材适用各自条件。默认已开启「安全模式 (SFW)」隐藏 18+ 敏感分类，未满 18 周岁请勿关闭。本工具与素材
-        <strong className="text-foreground">仅供个人学习与合法艺术创作使用，严禁用于任何违法违规或侵害他人肖像权用途</strong>。{' '}
+        </a>
+        . The newer anime costumes come from たき AI · CharaDB; only metadata is included, images load from the source site, and each asset is subject to its own terms. Safe mode (SFW) is on by default and hides 18+ categories. If you are under 18, do not turn it off. This tool and its assets are{' '}
+        <strong className="text-foreground">for personal study and lawful artistic creation only, and must never be used for anything illegal or that infringes on the portrait rights of others</strong>.{' '}
         <Link to="/guide" className="font-medium text-primary underline">
-          查看完整免责声明 →
+          Read the full disclaimer →
         </Link>
       </footer>
     </>

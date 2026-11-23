@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""ComfyUI 服务端路由：为 ComfyUI 前端选图器提供本地三库 JSON 与图片文件服务。"""
+"""ComfyUI server routes: serve the three local library JSON files and image files to the ComfyUI frontend picker."""
 
 from __future__ import annotations
 
@@ -27,11 +27,11 @@ _CACHE: dict[str, list[dict]] = {}
 
 def load_library(lib: str) -> list[dict]:
     if lib not in LIBRARY_FILES:
-        raise ValueError(f"未知图库类型: {lib}")
+        raise ValueError(f"Unknown library type: {lib}")
     if lib not in _CACHE:
         fp = LIBRARY_FILES[lib]
         if not fp.exists():
-            raise FileNotFoundError(f"未找到数据文件: {fp}")
+            raise FileNotFoundError(f"Data file not found: {fp}")
         with open(fp, encoding="utf-8") as f:
             _CACHE[lib] = json.load(f)
         if lib == "costume":
@@ -48,7 +48,7 @@ def find_item(lib: str, item_id: str) -> dict:
         if it.get("id") == clean_id:
             return it
     if clean_id.startswith(("charadb-", "gia-anime-", "shisei-")):
-        raise ValueError("未知外部来源服装 ID")
+        raise ValueError("Unknown external-source costume ID")
     return items[0]
 
 
@@ -59,18 +59,18 @@ def select_costume_view(item: dict, view: str = "front") -> dict:
     selected = next((v for v in views if v["id"] == view), None)
     if selected is None:
         if view != "front":
-            raise ValueError(f"服装没有该视角: {view}")
+            raise ValueError(f"Costume has no such view: {view}")
         selected = views[0]
     return dict(item, selectedView=selected["id"], **{k: selected[k] for k in ("缩略图", "预览图", "原图")})
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        raise ValueError("远程图片地址不允许重定向")
+        raise ValueError("Redirects are not allowed for remote image URLs")
 
 
 def open_reference_image(rel_path: str):
-    """本地图保持原行为；远程仅允许已收录 CharaDB / ギア动漫原图，内存读取。"""
+    """Local images behave as before; remote images are limited to indexed CharaDB / ギア anime originals and are read in memory."""
     from PIL import Image
 
     if not rel_path.startswith("https://"):
@@ -78,22 +78,22 @@ def open_reference_image(rel_path: str):
     allowed = {row["原图"]: ({"JPEG"} if row.get("source") == "charadb" else {"PNG", "WEBP"})
                for row in load_library("costume") if row.get("source") in ("charadb", "gia-anime")}
     if rel_path not in allowed:
-        raise ValueError("远程图片不在已收录服装目录中")
+        raise ValueError("Remote image is not in the indexed costume catalog")
     opener = urllib.request.build_opener(_NoRedirect())
     request = urllib.request.Request(rel_path, headers={"User-Agent": "ai-pose-gallery/2.0", "Accept": "image/jpeg,image/png,image/webp"})
     with opener.open(request, timeout=20) as response:
         content_types = {"JPEG": "image/jpeg", "PNG": "image/png", "WEBP": "image/webp"}
         if response.status != 200 or response.headers.get_content_type() not in {content_types[f] for f in allowed[rel_path]}:
-            raise ValueError("远程图片类型不符")
+            raise ValueError("Remote image type mismatch")
         limit = 10 * 1024 * 1024
         if int(response.headers.get("Content-Length", 0)) > limit:
-            raise ValueError("远程图片超过10MB")
+            raise ValueError("Remote image exceeds 10 MB")
         raw = response.read(limit + 1)
     if len(raw) > limit:
-        raise ValueError("远程图片超过10MB")
+        raise ValueError("Remote image exceeds 10 MB")
     image = Image.open(io.BytesIO(raw))
     if image.format not in allowed[rel_path] or image.width * image.height > 20_000_000:
-        raise ValueError("远程图片格式或尺寸不符")
+        raise ValueError("Remote image format or dimensions are invalid")
     image.load()
     return image
 
@@ -109,9 +109,9 @@ def resolve_safe_image_path(rel_path: str) -> Path:
         img_prefix = IMG_DIR.as_posix().rstrip("/") + "/"
         is_safe = cand_posix.startswith(thumbs_prefix) or cand_posix.startswith(img_prefix)
     if not is_safe:
-        raise ValueError("非法图片路径")
+        raise ValueError("Invalid image path")
     if not candidate.is_file():
-        raise FileNotFoundError(f"图片文件不存在: {clean}")
+        raise FileNotFoundError(f"Image file does not exist: {clean}")
     return candidate
 
 
@@ -120,7 +120,7 @@ def register_routes() -> None:
         from aiohttp import web
         from server import PromptServer
     except ImportError:
-        # 非 ComfyUI 运行环境（如独立脚本检查）直接跳过
+        # Skip when not running inside ComfyUI (e.g. standalone script checks)
         return
 
     if getattr(PromptServer, "instance", None) is None:
@@ -165,7 +165,7 @@ def register_routes() -> None:
                 # Browser reads only catalogue URLs; no arbitrary remote proxy.
                 allowed = {r[k] for r in load_library("costume") if r.get("source") in ("charadb", "gia-anime") for k in ("缩略图", "原图")}
                 if rel not in allowed:
-                    raise ValueError("未知远程图片")
+                    raise ValueError("Unknown remote image")
                 raise web.HTTPFound(rel)
             path = resolve_safe_image_path(rel)
             return web.FileResponse(

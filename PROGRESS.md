@@ -6,17 +6,25 @@ Kanban card; this file only lists where it is.
 
 ## Current state
 
-- 2026-11-23: chore/english-translation-and-security @ ec7a81e (harness
-  onboarding). `bash scripts/check.sh` GREEN (oxlint --deny-warnings 0
-  findings, 56/56 tests, tsc + vite build, py_compile, R001 pass).
+- 2026-11-23: chore/english-translation-and-security (not pushed).
+  `bash scripts/check.sh` GREEN (oxlint --deny-warnings 0 findings, 56/56
+  tests, tsc + vite build, py_compile, R001 pass). `/studio` and `/poses`
+  load in the dev server with 0 console errors/warnings.
+- Done on this branch: harness; security fix (removed u.authbox.cn
+  analytics, escaped ComfyUI picker innerHTML); UI, docs, skills prose,
+  comments and AI prompts translated to English.
+- Data values (pose/costume/portrait names, categories, tags) are still
+  Chinese by decision; UI shows them as-is. Re-running
+  `scripts/apply_translation.py`, `import_gia_anime.py` and
+  `import_shisei_costumes.py` reproduces data/ byte-identically.
+- Breaking: ComfyUI combo values (`resize_mode`, `style_preset`) are now
+  English, so workflows saved with the old Chinese values must re-pick them.
 - No CI in this repo: `scripts/check.sh` is the only definition of green.
 - Known debt: none.
 
 ## In progress
 
-- chore/english-translation-and-security: translate UI, docs, comments and
-  AI prompts from Chinese to English (data values stay Chinese); remove the
-  third-party analytics script; escape HTML in the ComfyUI extension.
+- none
 
 ## Next
 

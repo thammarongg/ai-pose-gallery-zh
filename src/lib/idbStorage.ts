@@ -46,7 +46,7 @@ export async function idbSet<T>(key: string, value: T): Promise<void> {
   }
 }
 
-// 确认保存成功的操作必须等待事务提交。
+// Operations that confirm a successful save must wait for the transaction to commit.
 export async function idbWrite<T>(key: string, value: T): Promise<void> {
   const db = await openDb()
   try {
@@ -54,7 +54,7 @@ export async function idbWrite<T>(key: string, value: T): Promise<void> {
       const tx = db.transaction(STORE_NAME, 'readwrite')
       tx.objectStore(STORE_NAME).put(value, key)
       tx.oncomplete = () => resolve()
-      tx.onerror = tx.onabort = () => reject(tx.error || new Error('浏览器存储写入失败'))
+      tx.onerror = tx.onabort = () => reject(tx.error || new Error('Failed to write to browser storage'))
     })
   } finally { db.close() }
 }

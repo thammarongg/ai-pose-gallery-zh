@@ -1,7 +1,7 @@
-"""从固定快照重建中国历代服装目录；--download-shisei 下载 CC0 图片。
+"""Rebuild the Chinese historical costume catalog from a pinned snapshot; --download-shisei downloads the CC0 images.
 
 python scripts/import_shisei_costumes.py [--download-shisei]
-快照更新须审核新提交及其图片授权后手动替换。
+To update the snapshot, review the new commit and its image license, then replace it by hand.
 """
 import argparse
 import concurrent.futures
@@ -33,11 +33,11 @@ def sha(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--download-shisei", action="store_true")
-    parser.add_argument("--github-cli", help="可选 gh 可执行文件路径，以认证 GitHub API 下载固定版本")
+    parser.add_argument("--github-cli", help="Optional path to the gh executable, used to download the pinned revision via the authenticated GitHub API")
     args = parser.parse_args()
     for path, expected in SNAPSHOT_HASHES.items():
         if sha(ROOT / "data" / path) != expected:
-            raise ValueError(f"快照哈希不符，请审核上游修订: {path}")
+            raise ValueError(f"Snapshot hash mismatch; review the upstream revision: {path}")
     snapshot = ROOT / "data/shisei/costumes.json"
     rows = json.loads(snapshot.read_text(encoding="utf-8"))["items"]
     outfits, downloads = [], []
@@ -49,7 +49,7 @@ def main():
             if not filename:
                 continue
             if view not in LABELS or not re.fullmatch(r"costume_C\d{3}_" + view + r"\.webp", filename):
-                raise ValueError(f"意外视角文件: {filename}")
+                raise ValueError(f"Unexpected view file: {filename}")
             thumb = f"thumbs/costumes/shisei/{filename}"
             image = f"img/costumes/shisei/{filename}"
             views.append(dict(id=view, label=LABELS[view], 缩略图=thumb, 预览图=image, 原图=image))
@@ -65,7 +65,7 @@ def main():
                             selectedView=default["id"], views=views, 来源="Shisei · wquguru", 来源地址="https://github.com/wquguru/shisei",
                             检索=f"shisei {row['id']} 中国历代 {name} {row['desc_en']}"))
     if len(outfits) != 57 or sum(len(r["views"]) for r in outfits) != 227:
-        raise ValueError("中国历代快照数量变化，请审核")
+        raise ValueError("Chinese historical snapshot counts changed; please review")
     write_json(ROOT / "data/costume-shisei-zh.json", outfits)
     if args.download_shisei:
         def download(entry):
@@ -82,7 +82,7 @@ def main():
                     with urllib.request.urlopen(url, timeout=30) as response:
                         content = response.read(2_000_001)
                 if len(content) > 2_000_000 or content[:4] != b"RIFF" or content[8:12] != b"WEBP":
-                    raise ValueError(f"非法WebP: {path}")
+                    raise ValueError(f"Invalid WebP: {path}")
                 target.write_bytes(content)
         with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
             list(pool.map(download, downloads))

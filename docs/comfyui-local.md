@@ -1,55 +1,55 @@
-# 本地 ComfyUI 三图合成（Qwen Image Edit 2509）
+# Local ComfyUI three-image compositing (Qwen Image Edit 2509)
 
-人像（图1：脸与身份）+ 服装（图2：款式、材质、颜色）+ 姿势（图3：动作与构图）→ 一张合成人物图。
+Portrait (Image 1: face and identity) + costume (Image 2: style, material, color) + pose (Image 3: action and composition) → one composited character image.
 
-## 所需模型（ComfyUI 官方 Comfy-Org/Qwen-Image_ComfyUI 仓库）
+## Required models (official ComfyUI Comfy-Org/Qwen-Image_ComfyUI repository)
 
-| 用途 | 文件 | 目录 | 大小 |
+| Purpose | File | Directory | Size |
 | --- | --- | --- | --- |
-| 扩散模型 | `qwen_image_edit_2509_fp8_e4m3fn.safetensors` | `models/diffusion_models` 或 `models/unet` | 20.4 GB |
-| 文本/视觉编码器 | `qwen_2.5_vl_7b_fp8_scaled.safetensors` | `models/text_encoders` | 9.4 GB |
+| Diffusion model | `qwen_image_edit_2509_fp8_e4m3fn.safetensors` | `models/diffusion_models` or `models/unet` | 20.4 GB |
+| Text/vision encoder | `qwen_2.5_vl_7b_fp8_scaled.safetensors` | `models/text_encoders` | 9.4 GB |
 | VAE | `qwen_image_vae.safetensors` | `models/vae` | 254 MB |
-| 4 步加速 LoRA（2509 专用） | `Qwen-Image-Edit-2509-Lightning-4steps-V1.0-bf16.safetensors` | `models/loras` | 850 MB |
+| 4-step acceleration LoRA (2509-specific) | `Qwen-Image-Edit-2509-Lightning-4steps-V1.0-bf16.safetensors` | `models/loras` | 850 MB |
 
-不需要任何自定义节点，ComfyUI 0.3.60 以上的内置节点即可（实测 0.43.0）。
+No custom nodes are needed; the built-in nodes in ComfyUI 0.3.60 or later are enough (tested on 0.43.0).
 
-## 工作流
+## Workflow
 
-`src/workflows/qwen_image_edit_2509_3img.api.json`（API 格式，可直接 `POST /prompt`，也可在合成台「导出 .json」）。
+`src/workflows/qwen_image_edit_2509_3img.api.json` (API format; can be sent directly with `POST /prompt`, or exported from the Studio with "Export .json").
 
-- `UNETLoader → LoraLoaderModelOnly(Lightning) → ModelSamplingAuraFlow(shift=3) → CFGNorm → KSampler(4 步, cfg=1, euler/simple)`，与官方模板一致。
-- 三张图都送入 `TextEncodeQwenImageEditPlus`（视觉语言理解，按「图1/图2/图3」指代）。
-- **只有人像和服装**通过 `ReferenceLatent` 作为像素级参考；姿势图只用于语义理解。
-  实测如果把线稿人偶姿势图也作为像素参考，生成结果会照搬人偶的关节球和分块线条。
-- 输出尺寸按姿势图比例缩放到约 1 MP（节点 10 的 `megapixels`）。
-- cfg=1 时反向提示词不生效，「不要文字/水印」等要求写在正向提示词里。
+- `UNETLoader → LoraLoaderModelOnly(Lightning) → ModelSamplingAuraFlow(shift=3) → CFGNorm → KSampler(4 steps, cfg=1, euler/simple)`, matching the official template.
+- All three images are fed into `TextEncodeQwenImageEditPlus` (vision-language understanding, referred to as "Image 1/Image 2/Image 3").
+- **Only the portrait and costume** are passed through `ReferenceLatent` as pixel-level references; the pose image is used only for semantic understanding.
+  In testing, when the line-art mannequin pose image was also used as a pixel reference, the output copied the mannequin's joint balls and segmented lines.
+- The output size is scaled to about 1 MP using the pose image's aspect ratio (`megapixels` on node 10).
+- With cfg=1 the negative prompt has no effect, so requirements like "no text/watermark" go in the positive prompt.
 
-旧的 Qwen-Image 2.1 预设仍保留，但需要另行安装 2.1 模型；合成台在提交前会检测并列出缺失的模型文件。
+The old Qwen-Image 2.1 preset is still available, but it requires installing the 2.1 models separately; before submitting, the Studio checks for and lists any missing model files.
 
-## 本地运行
+## Running locally
 
 ```bash
 corepack pnpm install
 corepack pnpm dev
 ```
 
-打开 http://localhost:5173/studio，接口协议选「本地 ComfyUI」。
-本地运行时 ComfyUI 地址填 `/comfy`（默认值）：Vite 把 `/comfy/*` 同源代理到 `http://127.0.0.1:8000`，
-因此不需要修改 ComfyUI 的 `--enable-cors-header`。ComfyUI 在其他端口时：
+Open http://localhost:5173/studio and choose "Local ComfyUI" as the API protocol.
+When running locally, set the ComfyUI address to `/comfy` (the default): Vite proxies `/comfy/*` same-origin to `http://127.0.0.1:8000`,
+so you don't need to change ComfyUI's `--enable-cors-header`. If ComfyUI runs on a different port:
 
 ```bash
 COMFYUI_URL=http://127.0.0.1:8188 corepack pnpm dev
 ```
 
-直连（不经代理）时，ComfyUI 启动参数需要 `--enable-cors-header "<网页的来源>"`，该参数只能填一个来源。
+For a direct connection (no proxy), ComfyUI must be started with `--enable-cors-header "<web page origin>"`; this flag accepts only one origin.
 
-## 显存与速度（RTX 4070 SUPER 12 GB / 32 GB 内存实测）
+## VRAM and speed (tested on RTX 4070 SUPER 12 GB / 32 GB RAM)
 
-- 首次生成约 50 秒（含加载模型），之后每张约 25–30 秒。
-- 20 GB 的 fp8 模型超过 12 GB 显存，ComfyUI 会自动部分卸载到内存，无需额外设置。
-- 8 GB 显卡：把节点 10 的 `megapixels` 调到 0.6，关闭其他占用显卡的程序；显存不足时合成台会提示并调用 `/free` 释放显存。
+- The first generation takes about 50 seconds (including model loading); each image after that takes about 25–30 seconds.
+- The 20 GB fp8 model exceeds 12 GB of VRAM, so ComfyUI automatically offloads part of it to system RAM; no extra setup is needed.
+- 8 GB GPUs: set `megapixels` on node 10 to 0.6 and close other programs using the GPU. When VRAM runs out, the Studio shows a notice and calls `/free` to release VRAM.
 
-## 已知限制
+## Known limitations
 
-- 个别随机种子会在角落生成无意义的“标志”文字，换一个种子重新生成即可。
-- 服装名称与图片不一致时（如名称写“牛仔”但图中是粉色），以图片为准，但不能保证每次都正确。
+- Some random seeds produce meaningless "logo" text in a corner; regenerate with a different seed.
+- When the costume name doesn't match the image (e.g., the name says "denim" (`牛仔`) but the image shows pink), the image takes precedence, but this isn't guaranteed to be correct every time.
