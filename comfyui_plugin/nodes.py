@@ -76,30 +76,38 @@ def _load_pil_image(
     return img
 
 
+def _en(item: dict, field: str, default=""):
+    """English value from the record's `en` block, falling back to the Chinese field."""
+    value = (item.get("en") or {}).get(field)
+    if value:
+        return value
+    return item.get(field, default)
+
+
 def _build_pose_prompts(item: dict) -> tuple[str, str]:
-    title = item.get("姿势名称") or item.get("标题") or "standard pose"
-    system = item.get("体系", "")
-    cat = item.get("分类", "")
-    angle = item.get("角度", "正面")
+    title = _en(item, "姿势名称") or _en(item, "标题") or "standard pose"
+    system = _en(item, "体系")
+    cat = _en(item, "分类")
+    angle = _en(item, "角度") or "正面"
     zh = f"{angle} view, pose: {title} ({system} · {cat})"
     en = f"{angle} view, pose: {title} ({cat})"
     return zh, en
 
 
 def _build_costume_prompts(item: dict) -> tuple[str, str]:
-    title = item.get("服装名称") or item.get("标题") or ""
-    cat = item.get("分类", "")
-    tags = ", ".join(item.get("标签", [])[:8])
+    title = _en(item, "服装名称") or _en(item, "标题")
+    cat = _en(item, "分类")
+    tags = ", ".join((_en(item, "标签", None) or [])[:8])
     desc_en = item.get("关键词", "") or title
     zh = f"wearing {cat}: {title}" + (f" (details: {tags})" if tags else "")
     return zh, desc_en
 
 
 def _build_portrait_prompts(item: dict) -> tuple[str, str]:
-    title = item.get("标题", "")
-    section = item.get("分区", "")
-    hair_len = item.get("发长", "")
-    hair_style = item.get("发型名称") or item.get("发型") or ""
+    title = _en(item, "标题")
+    section = _en(item, "分区")
+    hair_len = _en(item, "发长")
+    hair_style = _en(item, "发型名称") or _en(item, "发型")
     zh = f"face and hairstyle: {hair_len}, {hair_style} ({section}, {title})"
     en = f"character hairstyle and face reference: {hair_len}, {hair_style}"
     return zh, en

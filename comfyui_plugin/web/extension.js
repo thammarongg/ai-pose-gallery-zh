@@ -21,7 +21,7 @@ const LIBRARIES = {
     titleField: "服装名称",
     primaryField: "一级分类",
     secondaryField: "分类",
-    primaryPlaceholder: "All · Realistic / Anime",
+    primaryPlaceholder: "All · Real-world / Anime",
     secondaryPlaceholder: "All costume categories",
   },
   portrait: {
@@ -45,7 +45,10 @@ const NODE_LIB_MAP = {
 };
 
 const catalogueCache = {};
+// Per library: { field: { chineseValue: englishValue } }, built from the loaded rows' `en` blocks.
+const labelMaps = {};
 const PAGE_SIZE = 60;
+const VIEW_LABELS = { front: "Front", diag: "Three-quarter", side: "Side", back: "Back" };
 
 // Widget values come from workflow JSON, which may be untrusted; escape before innerHTML.
 function esc(value) {
@@ -71,7 +74,34 @@ async function fetchCatalogue(lib) {
   }
   const data = await resp.json();
   catalogueCache[lib] = (data.items || []).map((item) => lib === "costume" ? { ...item, 一级分类: item["一级分类"] || "现实" } : item);
+  labelMaps[lib] = buildLabelMap(catalogueCache[lib]);
   return catalogueCache[lib];
+}
+
+// zh -> en lookup per field, from every loaded row (not the filtered subset).
+function buildLabelMap(items) {
+  const map = {};
+  items.forEach((item) => {
+    if (!item.en) return;
+    Object.entries(item.en).forEach(([field, enValue]) => {
+      if (field === "检索") return;
+      const zhValue = item[field];
+      if (typeof zhValue !== "string" || typeof enValue !== "string" || !zhValue || !enValue) return;
+      (map[field] ||= {})[zhValue] ||= enValue;
+    });
+  });
+  return map;
+}
+
+// English display value for a data field; falls back to the Chinese value when `en` is absent.
+function enValue(lib, item, field) {
+  const zhValue = item?.[field];
+  return item?.en?.[field] || (zhValue ? labelMaps[lib]?.[field]?.[zhValue] : "") || zhValue || "";
+}
+
+// Option text for a Chinese filter value.
+function enLabel(lib, field, zhValue) {
+  return labelMaps[lib]?.[field]?.[zhValue] || zhValue;
 }
 
 function getThumbUrl(lib, id, relPath, useDepth = false) {
@@ -88,11 +118,11 @@ function getThumbUrl(lib, id, relPath, useDepth = false) {
 function getItemTitle(lib, item) {
   const cfg = LIBRARIES[lib];
   return (
-    item[cfg.titleField] ||
-    item["标题"] ||
-    item["姿势名称"] ||
-    item["服装名称"] ||
-    item["发型名称"] ||
+    enValue(lib, item, cfg.titleField) ||
+    enValue(lib, item, "标题") ||
+    enValue(lib, item, "姿势名称") ||
+    enValue(lib, item, "服装名称") ||
+    enValue(lib, item, "发型名称") ||
     item.id
   );
 }
@@ -192,14 +222,14 @@ class PoseAtlasModal {
           <div class="pca-title-group">
             <div>
               <h3 class="pca-title">AI Character 3-in-1 Reference Gallery (ComfyUI picker)</h3>
-              <div class="pca-subtitle">6,162 indexed references (Chinese metadata) · Shisei / wquguru CC0 · anime images need an internet connection · <a href="https://github.com/taki-ttt/charadb/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">CharaDB source terms</a></div>
+              <div class="pca-subtitle">6,162 indexed references · Shisei / wquguru CC0 · anime images need an internet connection · <a href="https://github.com/taki-ttt/charadb/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">CharaDB source terms</a></div>
             </div>
           </div>
           <div class="pca-tabs" id="pca-tabs"></div>
           <button class="pca-btn" id="pca-close-btn">Close ✕</button>
         </div>
         <div class="pca-toolbar">
-          <input class="pca-search-input" id="pca-search" type="text" placeholder="Search Chinese titles, poses, costumes, hairstyles, or IDs (e.g. 坐姿 / 水手服 / 双马尾 / SPR-0001)..." />
+          <input class="pca-search-input" id="pca-search" type="text" placeholder="Search titles, poses, costumes, hairstyles, or IDs (e.g. sitting / sailor / bob / SPR-0001)..." />
           <select class="pca-select" id="pca-filter-primary"></select>
           <select class="pca-select" id="pca-filter-secondary"></select>
           <select class="pca-select" aria-label="Costume source" id="pca-filter-source"><option value="">All sources</option><option value="gia">ギア · Realistic</option><option value="gia-anime">ギア · Anime</option><option value="charadb">CharaDB</option><option value="shisei">Shisei · Chinese historical</option></select>
@@ -379,7 +409,7 @@ class PoseAtlasModal {
     Array.from(primarySet).forEach((val) => {
       const opt = document.createElement("option");
       opt.value = val;
-      opt.textContent = val;
+      opt.textContent = enLabel(this.activeLib, cfg.primaryField, val);
       pSelect.appendChild(opt);
     });
     pSelect.value = this.primaryFilter;
@@ -393,7 +423,7 @@ class PoseAtlasModal {
       Array.from(secondarySet).forEach((val) => {
         const opt = document.createElement("option");
         opt.value = val;
-        opt.textContent = val;
+        opt.textContent = enLabel(this.activeLib, cfg.secondaryField, val);
         sSelect.appendChild(opt);
       });
       sSelect.value = this.secondaryFilter;
@@ -426,8 +456,9 @@ class PoseAtlasModal {
       }
       if (q) {
         const title = getItemTitle(this.activeLib, it);
+        const zhTitle = it[cfg.titleField] || it["标题"] || "";
         const hay =
-          `${it.id || ""} ${title} ${it["检索"] || ""} ${it["分类"] || ""}`.toLowerCase();
+          `${it.id || ""} ${title} ${zhTitle} ${it["检索"] || ""} ${it.en?.["检索"] || ""} ${it["分类"] || ""} ${enValue(this.activeLib, it, "分类")}`.toLowerCase();
         return hay.includes(q);
       }
       return true;
@@ -457,15 +488,13 @@ class PoseAtlasModal {
       const card = document.createElement("div");
       card.className = `pca-card ${item.id === selectedId ? "selected" : ""}`;
       const title = getItemTitle(this.activeLib, item);
-      const badge =
-        (cfg.secondaryField && item[cfg.secondaryField]) ||
-        item[cfg.primaryField] ||
-        "";
+      const primaryText = cfg.primaryField ? enValue(this.activeLib, item, cfg.primaryField) : "";
+      const secondaryText = cfg.secondaryField ? enValue(this.activeLib, item, cfg.secondaryField) : "";
+      const badge = secondaryText || primaryText || "";
       const subText =
-        (item[cfg.primaryField] || "") +
-        (cfg.secondaryField && item[cfg.secondaryField]
-          ? ` · ${item[cfg.secondaryField]}`
-          : "") + (item.source === "charadb" ? " · たき AI / CharaDB" : "");
+        primaryText +
+        (secondaryText ? ` · ${secondaryText}` : "") +
+        (item.source === "charadb" ? " · たき AI / CharaDB" : "");
 
       card.innerHTML = `
         <div class="pca-card-img-wrap">
@@ -485,7 +514,7 @@ class PoseAtlasModal {
         select.setAttribute("aria-label", "Costume view");
         original.views.forEach((view) => {
           const option = document.createElement("option");
-          option.value = view.id; option.textContent = view.label;
+          option.value = view.id; option.textContent = VIEW_LABELS[view.id] || view.label;
           select.appendChild(option);
         });
         select.value = chosenView.id;
@@ -517,8 +546,11 @@ class PoseAtlasModal {
       const view = row?.views?.find((v) => v.id === this.costumeView) || row?.views?.[0];
       const pill = document.createElement("div");
       pill.className = `pca-slot-pill ${this.activeLib === libKey ? "active" : ""}`;
+      // Rows of libraries whose tab hasn't been opened yet aren't loaded; fall back to the ID.
+      const slotTitle = row ? getItemTitle(libKey, row) : id;
+      pill.title = slotTitle;
       pill.innerHTML = `
-        <img src="${esc(getThumbUrl(libKey, id, view?.缩略图 || row?.缩略图, this.useDepth))}" alt="${esc(id)}" />
+        <img src="${esc(getThumbUrl(libKey, id, view?.缩略图 || row?.缩略图, this.useDepth))}" alt="${esc(slotTitle)}" />
         <div>
           <div style="font-weight:600;color:#fff;">${esc(LIBRARIES[libKey].shortLabel)}</div>
           <div style="color:#9ca3af;font-family:monospace;">#${esc(id)}</div>
