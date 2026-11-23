@@ -3,6 +3,7 @@ import type { ApiConfig, ExtraReferenceImage, ImageProviderId, RecipeState } fro
 import { getGptInputFidelity } from '@/lib/gptImageCapabilities'
 import { applyWorkflowOverrides, getWorkflowImages, validateReferenceCombinations, workflowIdentity, type ComfyObjectInfo } from '@/lib/comfyWorkflowParameters'
 import { poseImagePath, referenceImageUrl } from '@/lib/recipeImages'
+import { englishText } from '@/lib/dataLabels'
 import qwen2509ThreeImageWorkflow from '@/workflows/qwen_image_edit_2509_3img.api.json'
 
 export interface ProviderModelOption {
@@ -178,8 +179,8 @@ export function buildRecipePrompt(recipe: RecipeState, stylePreset = 'realistic'
   if (recipe.portrait) {
     const hairDesc =
       recipe.portrait.发型名称 && recipe.portrait.发型名称 !== '标准基础款'
-        ? recipe.portrait.标题
-        : recipe.portrait.发长
+        ? englishText(recipe.portrait, '标题')
+        : englishText(recipe.portrait, '发长')
     const skin = 'The person\'s skin tone must match the person in Image 1, and all exposed skin (including skin showing through cutouts in the outfit) must match the skin tone of the face; render the unified skin tone and texture according to the style requirements.'
     const outfit = recipe.costume ? '' : ' Keep the clothing and accessories visibly worn by the person in Image 1, and do not copy the clothing or mannequin look from the pose reference.'
     clauses.push(
@@ -194,7 +195,7 @@ export function buildRecipePrompt(recipe: RecipeState, stylePreset = 'realistic'
     clauses.push(
       recipe.costume.source === 'upload'
         ? `• Outfit: dress the person in the complete outfit and accessories shown in Image ${idx}; the color, style, fabric, and accessories of every item follow Image ${idx}.`
-        : `• Outfit: dress the person in the complete outfit and accessories shown in Image ${idx} (reference name: ${recipe.costume.服装名称}); the color, style, fabric, and accessories of every item follow Image ${idx}, and the name is only a supporting hint.`
+        : `• Outfit: dress the person in the complete outfit and accessories shown in Image ${idx} (reference name: ${englishText(recipe.costume, '服装名称')}); the color, style, fabric, and accessories of every item follow Image ${idx}, and the name is only a supporting hint.`
     )
     idx++
   }
@@ -206,7 +207,7 @@ export function buildRecipePrompt(recipe: RecipeState, stylePreset = 'realistic'
     clauses.push(
       recipe.pose.source === 'upload'
         ? `• Pose: match the body pose and camera angle of the person in Image ${idx}; use it only for pose and composition, without copying the appearance or clothing of the person in Image ${idx}; ${body}.`
-        : `• Pose: match the body pose and camera angle of the mannequin in Image ${idx} (${recipe.pose.姿势名称}, ${recipe.pose.角度}); Image ${idx} only illustrates the pose; ${body}.`
+        : `• Pose: match the body pose and camera angle of the mannequin in Image ${idx} (${englishText(recipe.pose, '姿势名称')}, ${englishText(recipe.pose, '角度')}); Image ${idx} only illustrates the pose; ${body}.`
     )
     idx++
   }
@@ -278,21 +279,21 @@ export async function stitchRecipeCanvas(recipe: RecipeState): Promise<string> {
   if (recipe.portrait) {
     list.push({
       tag: `Image ${idx++} · Portrait`,
-      sub: recipe.portrait.标题,
+      sub: englishText(recipe.portrait, '标题'),
       src: recipe.portrait.原图 || recipe.portrait.缩略图,
     })
   }
   if (recipe.costume) {
     list.push({
       tag: `Image ${idx++} · Costume`,
-      sub: `${recipe.costume.分类} · ${recipe.costume.服装名称}`,
+      sub: `${englishText(recipe.costume, '分类')} · ${englishText(recipe.costume, '服装名称')}`,
       src: recipe.costume.预览图 || recipe.costume.原图 || recipe.costume.缩略图,
     })
   }
   if (recipe.pose) {
     list.push({
       tag: `Image ${idx++} · Pose`,
-      sub: `${recipe.pose.姿势名称} (${recipe.pose.角度}${recipe.pose.useDepth ? ' · depth map' : ''})`,
+      sub: `${englishText(recipe.pose, '姿势名称')} (${englishText(recipe.pose, '角度')}${recipe.pose.useDepth ? ' · depth map' : ''})`,
       src: poseImagePath(recipe.pose),
     })
   }

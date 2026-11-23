@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useStudio } from '@/store/studioStore'
 import { referenceImageUrl } from '@/lib/recipeImages'
+import { useDataLabels } from '@/lib/dataLang'
 
 export const Route = createFileRoute('/')({
   staticData: { title: 'Gallery Overview' },
@@ -36,6 +37,7 @@ function DashboardPage() {
   const { data: costumes } = useSuspenseQuery(costumesQuery)
   const { data: portraits } = useSuspenseQuery(portraitsQuery)
   const { recipe, togglePortrait } = useStudio()
+  const { text } = useDataLabels()
 
   const topPortraits = portraits.filter((p) => p.热门).slice(0, 10)
   const totalImages = posesData.items.length + costumes.length + portraits.length
@@ -87,7 +89,7 @@ function DashboardPage() {
               <img
                 key={g.key}
                 src={`/${g.order[0].缩略图}`}
-                alt={g.name}
+                alt={text(g.order[0], '姿势名称')}
                 loading="lazy"
                 className="aspect-3/4 w-full rounded-lg bg-background object-cover"
               />
@@ -108,7 +110,7 @@ function DashboardPage() {
               <img
                 key={c.id}
                 src={referenceImageUrl(c.缩略图)}
-                alt={c.服装名称}
+                alt={text(c, '服装名称')}
                 loading="lazy"
                 className="aspect-3/4 w-full rounded-lg bg-background object-cover"
               />
@@ -129,7 +131,7 @@ function DashboardPage() {
               <img
                 key={p.id}
                 src={`/${p.缩略图}`}
-                alt={p.标题}
+                alt={text(p, '标题')}
                 loading="lazy"
                 className="aspect-3/4 w-full rounded-lg bg-background object-cover"
               />
@@ -165,7 +167,7 @@ function DashboardPage() {
                 <div className="relative aspect-4/5 overflow-hidden">
                   <img
                     src={`/${item.缩略图}`}
-                    alt={item.标题}
+                    alt={text(item, '标题')}
                     loading="lazy"
                     className="h-full w-full object-cover transition group-hover:scale-105"
                   />
@@ -181,7 +183,7 @@ function DashboardPage() {
                   </span>
                 </div>
                 <div className="p-1.5">
-                  <div className="truncate text-[11px] font-medium">{item.发型名称}</div>
+                  <div className="truncate text-[11px] font-medium">{text(item, '发型名称')}</div>
                 </div>
               </div>
             )

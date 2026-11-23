@@ -1,19 +1,20 @@
 import type { GenerationHistoryItem } from '@/types/gallery'
 import { parseParameterWorkflow, workflowIdentity } from './comfyWorkflowParameters'
+import { itemText, type DataLang } from './dataLabels'
 import { poseImagePath, referenceImageUrl } from './recipeImages'
 
 export interface ComparisonReference { id: string; label: string; url: string }
 
 /** Only the submitted record supplies references; never consult the current editor. */
-export function comparisonReferences(result: GenerationHistoryItem): ComparisonReference[] {
+export function comparisonReferences(result: GenerationHistoryItem, lang: DataLang = 'en'): ComparisonReference[] {
   const snapshot = result.snapshot
   if (!snapshot?.recipe) return []
   const { recipe } = snapshot
   const refs: ComparisonReference[] = []
   const add = (id: string, label: string, url?: string) => { if (url) refs.push({ id, label, url: referenceImageUrl(url) }) }
-  if (recipe.portrait) add('portrait', `Portrait · ${recipe.portrait.标题}`, recipe.portrait.原图 || recipe.portrait.缩略图)
-  if (recipe.costume) add('costume', `Costume · ${recipe.costume.服装名称}`, recipe.costume.原图 || recipe.costume.预览图 || recipe.costume.缩略图)
-  if (recipe.pose) add('pose', `Pose · ${recipe.pose.姿势名称}${recipe.pose.useDepth ? ' (depth map)' : ''}`, poseImagePath(recipe.pose))
+  if (recipe.portrait) add('portrait', `Portrait · ${itemText(recipe.portrait, '标题', lang)}`, recipe.portrait.原图 || recipe.portrait.缩略图)
+  if (recipe.costume) add('costume', `Costume · ${itemText(recipe.costume, '服装名称', lang)}`, recipe.costume.原图 || recipe.costume.预览图 || recipe.costume.缩略图)
+  if (recipe.pose) add('pose', `Pose · ${itemText(recipe.pose, '姿势名称', lang)}${recipe.pose.useDepth ? ' (depth map)' : ''}`, poseImagePath(recipe.pose))
   recipe.extraImages?.forEach((image, i) => add(`extra:${i}`, `Extra reference · ${image.name}`, image.url))
   const cp = snapshot.settings?.comfyuiParams
   const submitted = snapshot.submittedWorkflowJson && parseParameterWorkflow(snapshot.submittedWorkflowJson)

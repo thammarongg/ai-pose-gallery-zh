@@ -27,6 +27,8 @@ import { cn } from '@/lib/utils'
 import { referenceImageUrl } from '@/lib/recipeImages'
 import { COSTUME_SOURCES, SHISEI_SOURCE_URLS, costumeSourceId, selectCostumeView } from '@/lib/costumeSources'
 import { CHARADB_NOTICE_URL } from '@/lib/charadb'
+import { matchesSearch } from '@/lib/dataLabels'
+import { useDataLabels } from '@/lib/dataLang'
 import { useStudio } from '@/store/studioStore'
 import type { CostumeItem } from '@/types/gallery'
 
@@ -40,12 +42,13 @@ export const Route = createFileRoute('/costumes')({
 function CostumeThumbnail({ item, onOpen, picked, onToggle }: { item: CostumeItem; onOpen: () => void; picked: boolean; onToggle: () => void }) {
   const [failed, setFailed] = useState(false)
   const openButton = useRef<HTMLButtonElement>(null)
+  const { text } = useDataLabels()
   return <div className="relative aspect-2/3 w-full shrink-0 overflow-hidden rounded-2xl bg-background">
     <button ref={openButton} type="button" aria-label={`View ${item.id} full size`} onClick={onOpen} className="relative block h-full w-full cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-      {!failed && <img src={referenceImageUrl(item.缩略图)} alt={item.服装名称} loading="lazy" onError={() => setFailed(true)} className="h-full w-full object-contain transition duration-300 group-hover:scale-105" />}
+      {!failed && <img src={referenceImageUrl(item.缩略图)} alt={text(item, '服装名称')} loading="lazy" onError={() => setFailed(true)} className="h-full w-full object-contain transition duration-300 group-hover:scale-105" />}
       <span className="absolute inset-x-2 top-2 flex items-center justify-between gap-1">
         <span className="rounded-md bg-black/70 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">{item.id}</span>
-        <span className="rounded-md bg-white/90 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-900">{item.分类}</span>
+        <span className="rounded-md bg-white/90 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-900">{text(item, '分类')}</span>
       </span>
     </button>
     <button type="button" onClick={onToggle} className={cn(
@@ -65,6 +68,7 @@ function CostumeThumbnail({ item, onOpen, picked, onToggle }: { item: CostumeIte
 function CostumesPage() {
   const { data: costumes } = useSuspenseQuery(costumesQuery)
   const { recipe, toggleCostume, safeMode, requestUnlockNsfw } = useStudio()
+  const { text, tags, label } = useDataLabels()
 
   const [source, setSource] = useState('all')
   const [view, setView] = useState({ itemId: '', id: 'front' })
@@ -100,7 +104,7 @@ function CostumesPage() {
     return baseCostumes.filter((item) => {
       if (activeCategory && item.分类 !== activeCategory) return false
       if (activeTag !== 'all' && !(item.标签 || []).includes(activeTag)) return false
-      if (q && !item.检索.toLowerCase().includes(q)) return false
+      if (!matchesSearch(item, q)) return false
       return true
     })
   }, [baseCostumes, activeCategory, activeTag, q])
@@ -130,7 +134,7 @@ function CostumesPage() {
           {['全部', '现实', '二次元'].map((value) => (
             <Button key={value} variant={kind === value ? 'default' : 'outline'} aria-pressed={kind === value} onClick={() => {
               setKind(value); setCategory(''); setTag('all'); setShown(60); setViewerIndex(null)
-            }}>{({ 全部: 'All', 现实: 'Real-world', 二次元: 'Anime' } as Record<string, string>)[value]}</Button>
+            }}>{value === '全部' ? 'All' : label('costume', '一级分类', value)}</Button>
           ))}
         </div>
         <Select value={source} onValueChange={(value) => { setSource(value); setCategory(''); setTag('all'); setShown(60); setViewerIndex(null) }}>
@@ -175,7 +179,7 @@ function CostumesPage() {
                 activeCategory === c ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:text-foreground'
               )}
             >
-              {c} ({cnt}){isNsfw ? ' · 18+' : ''}
+              {label('costume', '分类', c)} ({cnt}){isNsfw ? ' · 18+' : ''}
             </button>
           )
         })}
@@ -225,7 +229,7 @@ function CostumesPage() {
             <SelectItem value="all">All item and color tags</SelectItem>
             {allTags.map((t) => (
               <SelectItem key={t} value={t}>
-                {t}
+                {label('costume', '标签', t)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -264,12 +268,12 @@ function CostumesPage() {
 
                 <div className="flex flex-1 flex-col justify-between px-1.5 pt-2.5 pb-1">
                   <div>
-                    <div className="line-clamp-2 text-xs leading-snug font-semibold">{item.服装名称}</div>
-                    <div className="mt-1 text-[11px] text-muted-foreground">{item.来源 || 'ギア · Real-world costume'}</div>
+                    <div className="line-clamp-2 text-xs leading-snug font-semibold">{text(item, '服装名称')}</div>
+                    <div className="mt-1 text-[11px] text-muted-foreground">{text(item, '来源') || 'ギア · Real-world costume'}</div>
                     <div className="mt-1.5 flex flex-wrap gap-1">
-                      {(item.标签 || []).slice(0, 5).map((t) => (
+                      {(item.标签 || []).slice(0, 5).map((t, i) => (
                         <span key={t} className="rounded bg-background px-1.5 py-0.5 text-[10px] text-muted-foreground">
-                          {t}
+                          {tags(item)[i]}
                         </span>
                       ))}
                     </div>
@@ -298,7 +302,7 @@ function CostumesPage() {
             return (
               <div className="grid md:grid-cols-[1fr_320px]">
                 <div className="relative flex max-h-[78dvh] min-h-[min(380px,65dvh)] items-center justify-center bg-muted/60 p-4">
-                  <ZoomViewport imageUrl={referenceImageUrl(currentItem.预览图 || currentItem.原图)} alt={currentItem.服装名称} className="min-h-0 h-[58dvh]" />
+                  <ZoomViewport imageUrl={referenceImageUrl(currentItem.预览图 || currentItem.原图)} alt={text(currentItem, '服装名称')} className="min-h-0 h-[58dvh]" />
                   <Button
                     variant="secondary"
                     size="icon"
@@ -321,11 +325,11 @@ function CostumesPage() {
                   <div className="space-y-4">
                     <DialogHeader>
                       <div className="flex items-center gap-2">
-                        <Badge>{currentItem.分类}</Badge>
+                        <Badge>{text(currentItem, '分类')}</Badge>
                         <Badge variant="outline">{currentItem.id}</Badge>
                       </div>
-                      <DialogTitle className="mt-2 text-base leading-snug">{currentItem.服装名称}</DialogTitle>
-                      <p className="text-xs text-muted-foreground">Source: {currentItem.来源 || 'ギア (@giaaibusi)'}</p>
+                      <DialogTitle className="mt-2 text-base leading-snug">{text(currentItem, '服装名称')}</DialogTitle>
+                      <p className="text-xs text-muted-foreground">Source: {text(currentItem, '来源') || 'ギア (@giaaibusi)'}</p>
                       {currentItem.source === 'shisei' && <div className="space-y-2 text-xs text-muted-foreground">
                         <p>Shisei / wquguru · CC0 · AI-generated costume reference, not a scholarly reconstruction.</p>
                         <div className="flex flex-wrap gap-x-3 gap-y-2" aria-label="Shisei source and license">
@@ -337,13 +341,13 @@ function CostumesPage() {
                       {currentItem.source === 'charadb' && <a className="text-xs underline" href={CHARADB_NOTICE_URL} target="_blank" rel="noopener noreferrer">Images are for reference only. No use for real people or minors, and no redistribution. See the terms from the original author</a>}
                     </DialogHeader>
 
-                    {currentItem.views && <div className="flex flex-wrap gap-2" aria-label="Costume views">{currentItem.views.map((entry) => <Button key={entry.id} variant={currentItem.selectedView === entry.id ? 'default' : 'outline'} aria-pressed={currentItem.selectedView === entry.id} onClick={() => setView({ itemId: currentItem.id, id: entry.id })}>{entry.label}</Button>)}</div>}
+                    {currentItem.views && <div className="flex flex-wrap gap-2" aria-label="Costume views">{currentItem.views.map((entry) => <Button key={entry.id} variant={currentItem.selectedView === entry.id ? 'default' : 'outline'} aria-pressed={currentItem.selectedView === entry.id} onClick={() => setView({ itemId: currentItem.id, id: entry.id })}>{label('costume', '视角', entry.label)}</Button>)}</div>}
                     <div>
                       <div className="mb-1.5 text-xs font-medium text-muted-foreground">Item and color tags</div>
                       <div className="flex flex-wrap gap-1.5">
-                        {(currentItem.标签 || []).map((t) => (
+                        {(currentItem.标签 || []).map((t, i) => (
                           <Badge key={t} variant="secondary" className="text-xs">
-                            {t}
+                            {tags(currentItem)[i]}
                           </Badge>
                         ))}
                       </div>

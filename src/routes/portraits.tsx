@@ -24,6 +24,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
+import { matchesSearch } from '@/lib/dataLabels'
+import { useDataLabels } from '@/lib/dataLang'
 import { cn } from '@/lib/utils'
 import { useStudio } from '@/store/studioStore'
 
@@ -39,6 +41,7 @@ const HAIRS = ['短发', '中发', '中长发', '长发'] as const
 function PortraitsPage() {
   const { data: portraits } = useSuspenseQuery(portraitsQuery)
   const { recipe, togglePortrait } = useStudio()
+  const { lang, text, label } = useDataLabels()
 
   const [section, setSection] = useState<'' | '正脸参考' | '造型氛围'>('')
   const [hair, setHair] = useState('')
@@ -50,8 +53,11 @@ function PortraitsPage() {
 
   const styleOptions = useMemo(() => {
     const sub = portraits.filter((p) => (!section || p.分区 === section) && (!hair || p.发长 === hair))
-    return [...new Set(sub.map((p) => p.发型名称).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-CN'))
-  }, [portraits, section, hair])
+    const names = [...new Set(sub.map((p) => p.发型名称).filter(Boolean))]
+    return lang === 'en'
+      ? names.sort((a, b) => label('portrait', '发型名称', a).localeCompare(label('portrait', '发型名称', b), 'en'))
+      : names.sort((a, b) => a.localeCompare(b, 'zh-CN'))
+  }, [portraits, section, hair, lang, label])
 
   const q = query.trim().toLowerCase()
 
@@ -61,7 +67,7 @@ function PortraitsPage() {
       if (hair && item.发长 !== hair) return false
       if (styleName !== 'all' && item.发型名称 !== styleName) return false
       if (onlyHot && !item.热门) return false
-      if (q && !item.检索.toLowerCase().includes(q)) return false
+      if (!matchesSearch(item, q)) return false
       return true
     })
   }, [portraits, section, hair, styleName, onlyHot, q])
@@ -137,7 +143,7 @@ function PortraitsPage() {
                   : 'bg-muted text-muted-foreground hover:text-foreground'
               )}
             >
-              {({ 正脸参考: 'Face reference', 造型氛围: 'Styling & mood' } as const)[sec]} ({cnt})
+              {label('portrait', '分区', sec)} ({cnt})
             </button>
           )
         })}
@@ -157,7 +163,7 @@ function PortraitsPage() {
                 hair === h ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:text-foreground'
               )}
             >
-              {({ 短发: 'Short hair', 中发: 'Medium hair', 中长发: 'Medium-long hair', 长发: 'Long hair' } as const)[h]} ({cnt})
+              {label('portrait', '发长', h)} ({cnt})
             </button>
           )
         })}
@@ -173,7 +179,7 @@ function PortraitsPage() {
               setQuery(e.target.value)
               setShown(60)
             }}
-            placeholder="Search by hairstyle, hair color, or ID (e.g. 波波头, 狼尾, 空气刘海, 挑染, 韩式)…"
+            placeholder="Search by hairstyle, hair color, or ID (e.g. bob, wolf cut, curtain bangs, highlights, Korean)…"
             className="bg-background pl-9"
           />
         </div>
@@ -192,7 +198,7 @@ function PortraitsPage() {
             <SelectItem value="all">All 51 Japanese hairstyles</SelectItem>
             {styleOptions.map((s) => (
               <SelectItem key={s} value={s}>
-                {s}
+                {label('portrait', '发型名称', s)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -233,16 +239,16 @@ function PortraitsPage() {
                 >
                   <img
                     src={`/${item.缩略图}`}
-                    alt={item.标题}
+                    alt={text(item, '标题')}
                     loading="lazy"
                     className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                   />
                   <div className="absolute inset-x-2 top-2 flex items-center justify-between gap-1">
                     <span className="rounded-md bg-black/70 px-1.5 py-0.5 text-[10px] font-bold text-white">
-                      {item.分区}
+                      {text(item, '分区')}
                     </span>
                     <span className="rounded-md bg-white/90 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-900">
-                      {item.发长}
+                      {text(item, '发长')}
                     </span>
                   </div>
                   {item.热门 && (
@@ -267,7 +273,7 @@ function PortraitsPage() {
                 </div>
 
                 <div className="px-1.5 pt-2.5 pb-1">
-                  <div className="line-clamp-2 min-h-[34px] text-xs leading-snug font-semibold">{item.发型名称}</div>
+                  <div className="line-clamp-2 min-h-[34px] text-xs leading-snug font-semibold">{text(item, '发型名称')}</div>
                   <div className="mt-1 flex items-center justify-between font-mono text-[10px] text-muted-foreground">
                     <span>{item.id}</span>
                     <span>CC0</span>
@@ -295,7 +301,7 @@ function PortraitsPage() {
             return (
               <div className="grid md:grid-cols-[1fr_320px]">
                 <div className="relative flex max-h-[78dvh] min-h-[min(380px,65dvh)] items-center justify-center bg-muted/60 p-4">
-                  <ZoomViewport imageUrl={`/${currentItem.原图}`} alt={currentItem.标题} className="min-h-0 h-[58dvh]" />
+                  <ZoomViewport imageUrl={`/${currentItem.原图}`} alt={text(currentItem, '标题')} className="min-h-0 h-[58dvh]" />
                   <Button
                     variant="secondary"
                     size="icon"
@@ -318,11 +324,11 @@ function PortraitsPage() {
                   <div className="space-y-4">
                     <DialogHeader>
                       <div className="flex items-center gap-2">
-                        <Badge>{currentItem.分区}</Badge>
-                        <Badge variant="outline">{currentItem.发长}</Badge>
+                        <Badge>{text(currentItem, '分区')}</Badge>
+                        <Badge variant="outline">{text(currentItem, '发长')}</Badge>
                         {currentItem.热门 && <Badge variant="secondary">🔥 Top10</Badge>}
                       </div>
-                      <DialogTitle className="mt-2 text-base leading-snug">{currentItem.标题}</DialogTitle>
+                      <DialogTitle className="mt-2 text-base leading-snug">{text(currentItem, '标题')}</DialogTitle>
                     </DialogHeader>
 
                     <div className="flex items-center justify-between rounded-lg bg-muted px-2.5 py-1.5 font-mono text-xs">
@@ -341,7 +347,7 @@ function PortraitsPage() {
 
                     <dl className="grid grid-cols-[72px_1fr] gap-y-1.5 text-xs">
                       <dt className="text-muted-foreground">Hairstyle</dt>
-                      <dd className="font-medium">{currentItem.发型名称}</dd>
+                      <dd className="font-medium">{text(currentItem, '发型名称')}</dd>
                       <dt className="text-muted-foreground">Original size</dt>
                       <dd className="font-medium">
                         {currentItem.宽} × {currentItem.高}

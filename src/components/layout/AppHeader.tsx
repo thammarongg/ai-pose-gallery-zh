@@ -15,6 +15,9 @@ import {
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { SidebarTrigger } from '@/components/ui/sidebar'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { useDataLang } from '@/lib/dataLang'
+import { cn } from '@/lib/utils'
 import { useStudio } from '@/store/studioStore'
 
 export function AppHeader() {
@@ -94,8 +97,38 @@ export function AppHeader() {
             )}
           </Link>
         </Button>
+        <DataLangToggle />
         <ThemeToggle />
       </div>
     </header>
+  )
+}
+
+function DataLangToggle() {
+  const { lang, setLang } = useDataLang()
+  const option = (value: 'en' | 'zh', text: string) => (
+    <button
+      type="button"
+      lang={value === 'zh' ? 'zh-CN' : 'en'}
+      aria-pressed={lang === value}
+      onClick={() => setLang(value)}
+      className={cn(
+        'rounded-md px-2 py-1 text-xs font-medium transition',
+        lang === value ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'
+      )}
+    >
+      {text}
+    </button>
+  )
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <div role="group" aria-label="Data language" className="inline-flex items-center rounded-lg border border-border/70 bg-muted p-0.5">
+          {option('en', 'EN')}
+          {option('zh', '中文')}
+        </div>
+      </TooltipTrigger>
+      <TooltipContent>Switches the language of gallery labels (names, categories, tags)</TooltipContent>
+    </Tooltip>
   )
 }

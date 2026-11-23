@@ -8,11 +8,13 @@ import { workflowIdentity } from '@/lib/comfyWorkflowParameters'
 import { Button } from '@/components/ui/button'
 import { buildRecipePrompt } from '@/services/aiGenerator'
 import { useStudio } from '@/store/studioStore'
+import { useDataLabels } from '@/lib/dataLang'
 
 export function RecipeDock() {
   const { pathname } = useLocation()
   const { recipe, apiConfig, isGenerating, setPortrait, setCostume, setPose, toggleRecipePoseDepth, clearRecipe, randomizeRecipe } = useStudio()
   const qc = useQueryClient()
+  const { text } = useDataLabels()
   const extraCount = (recipe.extraImages || []).length
   const workflowImages = apiConfig.activeProvider === 'comfyui' && recipe.workflowImagesIdentity === workflowIdentity(apiConfig.comfyuiParams.workflowJson) ? Object.values(recipe.workflowImages || {}) : []
   const count = [recipe.portrait, recipe.costume, recipe.pose].filter(Boolean).length + extraCount + workflowImages.length
@@ -51,11 +53,11 @@ export function RecipeDock() {
               <>
                 <img
                   src={referenceImageUrl(recipe.portrait.缩略图)}
-                  alt={recipe.portrait.标题}
+                  alt={text(recipe.portrait, '标题')}
                   className="h-8 w-7 shrink-0 rounded-md object-cover sm:h-10 sm:w-8"
                 />
                 <div className="min-w-0 max-w-full flex-1">
-                  <div className="truncate text-[11px] font-medium sm:text-xs">{recipe.portrait.发型名称}</div>
+                  <div className="truncate text-[11px] font-medium sm:text-xs">{text(recipe.portrait, '发型名称')}</div>
                 </div>
                 <button
                   type="button"
@@ -82,11 +84,11 @@ export function RecipeDock() {
               <>
                 <img
                   src={referenceImageUrl(recipe.costume.缩略图)}
-                  alt={recipe.costume.服装名称}
+                  alt={text(recipe.costume, '服装名称')}
                   className="h-8 w-7 shrink-0 rounded-md object-cover sm:h-10 sm:w-8"
                 />
                 <div className="min-w-0 max-w-full flex-1">
-                  <div className="truncate text-[11px] font-medium sm:text-xs">{recipe.costume.服装名称}</div>
+                  <div className="truncate text-[11px] font-medium sm:text-xs">{text(recipe.costume, '服装名称')}</div>
                 </div>
                 <button
                   type="button"
@@ -113,11 +115,11 @@ export function RecipeDock() {
               <>
                 <img
                   src={referenceImageUrl(poseThumbPath(recipe.pose))}
-                  alt={recipe.pose.姿势名称}
+                  alt={text(recipe.pose, '姿势名称')}
                   className="h-8 w-7 shrink-0 rounded-md object-cover sm:h-10 sm:w-8"
                 />
                 <div className="min-w-0 max-w-full flex-1">
-                  <div className="truncate text-[11px] font-medium sm:text-xs" title={recipe.pose.姿势名称}>{recipe.pose.姿势名称}</div>
+                  <div className="truncate text-[11px] font-medium sm:text-xs" title={text(recipe.pose, '姿势名称')}>{text(recipe.pose, '姿势名称')}</div>
                   {recipe.pose.source !== 'upload' && (
                     <button
                       type="button"

@@ -3,6 +3,7 @@ import { MinusIcon, PlusIcon, RotateCcwIcon, XIcon } from 'lucide-react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
 import { Button } from '@/components/ui/button'
 import { comparisonReferences } from '@/lib/comparisonReferences'
+import { useDataLang } from '@/lib/dataLang'
 import type { GenerationHistoryItem } from '@/types/gallery'
 
 interface Props { result: GenerationHistoryItem | null; open: boolean; onOpenChange: (open: boolean) => void }
@@ -31,7 +32,8 @@ export function ReferenceComparisonDialog({ result, open, onOpenChange }: Props)
 }
 
 function ComparisonContent({ result }: { result: GenerationHistoryItem }) {
-  const refs = comparisonReferences(result)
+  const { lang } = useDataLang()
+  const refs = comparisonReferences(result, lang)
   const [selected, setSelected] = useState(refs[0]?.id || '')
   const [mode, setMode] = useState<'side' | 'slider'>('side')
   const [split, setSplit] = useState(50)

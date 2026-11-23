@@ -19,6 +19,7 @@ import { idbRead, idbWrite } from '@/lib/idbStorage'
 import { parseParameterWorkflow, workflowIdentity } from '@/lib/comfyWorkflowParameters'
 import { durableImage, snapshotGeneration } from '@/lib/generationSnapshot'
 import { recipeBackup } from '@/lib/recipeImages'
+import { useDataLabels } from '@/lib/dataLang'
 import { randomSlot, type RandomScope, type ReferencePools, type ReferenceSlot } from '@/lib/randomRecipe'
 import {
   buildRecipePrompt,
@@ -113,6 +114,7 @@ interface StudioContextValue {
 const StudioContext = createContext<StudioContextValue | null>(null)
 
 export function StudioProvider({ children }: { children: ReactNode }) {
+  const { text, label } = useDataLabels()
   const [recipe, setRecipe] = useState<RecipeState>(() => {
     try {
       const raw = localStorage.getItem(RECIPE_KEY)
@@ -296,18 +298,18 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   const togglePortrait = (item: PortraitItem) => {
     const remove = recipe.portrait?.id === item.id
     setRecipe((r) => ({ ...r, portrait: remove ? null : item }))
-    toast.success(remove ? 'Portrait removed' : `Portrait selected: ${item.发型名称}`)
+    toast.success(remove ? 'Portrait removed' : `Portrait selected: ${text(item, '发型名称')}`)
   }
   const toggleCostume = (item: CostumeItem) => {
     const remove = recipe.costume?.id === item.id && (recipe.costume.selectedView || 'front') === (item.selectedView || 'front')
     setRecipe((r) => ({ ...r, costume: remove ? null : item }))
-    toast.success(remove ? 'Costume removed' : `Costume selected: ${item.服装名称}`)
+    toast.success(remove ? 'Costume removed' : `Costume selected: ${text(item, '服装名称')}`)
   }
   const togglePose = (item: PoseItem) => {
     const useDepth = item.source === 'upload' ? false : (item.useDepth ?? poseDepthMode)
     const remove = recipe.pose?.id === item.id && Boolean(recipe.pose?.useDepth) === useDepth
     setRecipe((r) => ({ ...r, pose: remove ? null : { ...item, useDepth } }))
-    toast.success(remove ? 'Pose removed' : `Pose selected: ${item.姿势名称} (${item.角度}${useDepth ? ' · depth map' : ''})`)
+    toast.success(remove ? 'Pose removed' : `Pose selected: ${text(item, '姿势名称')} (${text(item, '角度')}${useDepth ? ' · depth map' : ''})`)
   }
 
   const addExtraImage = (item: { name: string; url: string }) => {
@@ -568,7 +570,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     const configSnapshot = apiConfig
     const recipeSnapshot = apiConfig.activeProvider === 'pixai' ? { ...recipe, workflowImages: {}, workflowImagesIdentity: undefined } : recipe
     const finalPrompt = overridePrompt ?? customPrompt ?? buildRecipePrompt(recipeSnapshot, configSnapshot.stylePreset, configSnapshot.activeProvider === 'comfyui' && recipeSnapshot.workflowImagesIdentity === workflowIdentity(configSnapshot.comfyuiParams.workflowJson) ? Object.values(recipeSnapshot.workflowImages || {}) : [])
-    let record: ActiveTask = { provider: configSnapshot.activeProvider, baseUrl: configSnapshot.providers[configSnapshot.activeProvider].baseUrl, prompt: finalPrompt, summary: [recipeSnapshot.portrait?.发型名称, recipeSnapshot.costume?.服装名称, recipeSnapshot.pose?.姿势名称].filter(Boolean).join(' + ') || 'Custom composite' }
+    let record: ActiveTask = { provider: configSnapshot.activeProvider, baseUrl: configSnapshot.providers[configSnapshot.activeProvider].baseUrl, prompt: finalPrompt, summary: [recipeSnapshot.portrait && text(recipeSnapshot.portrait, '发型名称'), recipeSnapshot.costume && text(recipeSnapshot.costume, '服装名称'), recipeSnapshot.pose && text(recipeSnapshot.pose, '姿势名称')].filter(Boolean).join(' + ') || 'Custom composite' }
     isGeneratingRef.current = true
     setIsGenerating(true)
     setGeneratingModel(PROVIDER_META[configSnapshot.activeProvider].models.find((model) => model.value === configSnapshot.providers[configSnapshot.activeProvider].model)?.label || PROVIDER_META[configSnapshot.activeProvider].shortName)
@@ -672,8 +674,8 @@ export function StudioProvider({ children }: { children: ReactNode }) {
                 Turning off "Safe mode (SFW)" shows sensitive categories in the gallery that contain adult-oriented art references:
               </span>
               <span className="block rounded-lg bg-muted p-2.5 text-xs text-foreground">
-                • <strong>Pose library</strong>: 全身单人・性感系 (full-body solo · sexy, 399 images), 双人缠绵 (intimate duo, 275 images)
-                <br />• <strong>Costume library</strong>: 内衣・睡衣 (lingerie · sleepwear, 199 outfits), 性感穿搭 (sexy outfits, 140 outfits)
+                • <strong>Pose library</strong>: {label('pose', '体系', '全身单人・性感系')} (399 images), {label('pose', '体系', '双人缠绵')} (275 images)
+                <br />• <strong>Costume library</strong>: {label('costume', '分类', '内衣・睡衣')} (199 outfits), {label('costume', '分类', '性感穿搭')} (140 outfits)
               </span>
               <span className="block text-xs">
                 <strong>Disclaimer</strong>:

@@ -11,6 +11,8 @@ export interface PoseItem {
   缩略图: string
   原图: string
   检索: string
+  /** English values for the fields above (same keys); absent for uploads and old saved recipes */
+  en?: { 体系?: string; 分类?: string; 姿势名称?: string; 角度?: string; 检索?: string }
 }
 
 export interface PoseGroup {
@@ -50,6 +52,8 @@ export interface CostumeItem {
   预览图: string
   原图: string
   检索: string
+  /** English values for the fields above (same keys); 标签 is aligned 1:1 with the Chinese 标签 */
+  en?: { 分类?: string; 服装名称?: string; 标签?: string[]; 检索?: string; 一级分类?: string; 来源?: string }
 }
 
 export interface PortraitItem {
@@ -67,6 +71,8 @@ export interface PortraitItem {
   缩略图: string
   原图: string
   检索: string
+  /** English values for the fields above (same keys) */
+  en?: { 分区?: string; 发长?: string; 发型名称?: string; 标题?: string; 检索?: string }
 }
 
 export interface ExtraReferenceImage {

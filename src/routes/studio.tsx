@@ -63,6 +63,7 @@ import { useStudio } from '@/store/studioStore'
 import { getGptInputFidelity } from '@/lib/gptImageCapabilities'
 import type { RandomScope, ReferenceSlot } from '@/lib/randomRecipe'
 import { selectCostumeView } from '@/lib/costumeSources'
+import { useDataLabels } from '@/lib/dataLang'
 import type {
   ComfyUiParams,
   DoubaoParams,
@@ -116,6 +117,7 @@ function StudioPage() {
     removeHistoryItem,
     clearHistory,
   } = useStudio()
+  const { text, label } = useDataLabels()
   const [comparisonResult, setComparisonResult] = useState<GenerationHistoryItem | null>(null)
   const previewResult = history.find((item) => item.imageUrl === previewUrl)
   const qc = useQueryClient()
@@ -503,7 +505,7 @@ function StudioPage() {
                     }}>
                       <img
                         src={referenceImageUrl(recipe.portrait.缩略图)}
-                        alt={recipe.portrait.标题}
+                        alt={text(recipe.portrait, '标题')}
                         className="h-12 w-10 shrink-0 rounded-lg object-cover"
                       />
                     </button>
@@ -519,8 +521,8 @@ function StudioPage() {
                           <XIcon className="size-3.5" />
                         </button>
                       </div>
-                      <div className="line-clamp-2 text-xs font-medium leading-snug" title={recipe.portrait.发型名称}>
-                        {recipe.portrait.发型名称}
+                      <div className="line-clamp-2 text-xs font-medium leading-snug" title={text(recipe.portrait, '发型名称')}>
+                        {text(recipe.portrait, '发型名称')}
                       </div>
                     </div>
                   </>
@@ -554,7 +556,7 @@ function StudioPage() {
                     }}>
                       <img
                         src={referenceImageUrl(recipe.costume.缩略图)}
-                        alt={recipe.costume.服装名称}
+                        alt={text(recipe.costume, '服装名称')}
                         className="h-12 w-10 shrink-0 rounded-lg object-cover"
                       />
                     </button>
@@ -570,8 +572,8 @@ function StudioPage() {
                           <XIcon className="size-3.5" />
                         </button>
                       </div>
-                      <div className="line-clamp-2 text-xs font-medium leading-snug" title={recipe.costume.服装名称}>
-                        {recipe.costume.服装名称}
+                      <div className="line-clamp-2 text-xs font-medium leading-snug" title={text(recipe.costume, '服装名称')}>
+                        {text(recipe.costume, '服装名称')}
                       </div>
                       {costumeViews.length > 0 && <Select
                         value={costumeViews.find((view) => view.id === recipe.costume?.selectedView)?.id || costumeViews.find((view) => view.id === 'front')?.id || costumeViews[0].id}
@@ -581,7 +583,7 @@ function StudioPage() {
                         }}
                       >
                         <SelectTrigger aria-label="Selected costume view" className="h-8 w-full text-xs"><SelectValue /></SelectTrigger>
-                        <SelectContent>{costumeViews.map((view) => <SelectItem key={view.id} value={view.id}>{view.label}</SelectItem>)}</SelectContent>
+                        <SelectContent>{costumeViews.map((view) => <SelectItem key={view.id} value={view.id}>{label('costume', '视角', view.label)}</SelectItem>)}</SelectContent>
                       </Select>}
                     </div>
                   </>
@@ -615,7 +617,7 @@ function StudioPage() {
                     }}>
                       <img
                         src={referenceImageUrl(poseThumbPath(recipe.pose))}
-                        alt={recipe.pose.姿势名称}
+                        alt={text(recipe.pose, '姿势名称')}
                         className="h-12 w-10 shrink-0 rounded-lg object-cover"
                       />
                     </button>
@@ -669,9 +671,9 @@ function StudioPage() {
                       </div>
                       <div
                         className="line-clamp-2 text-xs font-medium leading-snug"
-                        title={recipe.pose.角度 ? `${recipe.pose.姿势名称} · ${recipe.pose.角度}` : recipe.pose.姿势名称}
+                        title={recipe.pose.角度 ? `${text(recipe.pose, '姿势名称')} · ${text(recipe.pose, '角度')}` : text(recipe.pose, '姿势名称')}
                       >
-                        {recipe.pose.角度 ? `${recipe.pose.姿势名称} · ${recipe.pose.角度}` : recipe.pose.姿势名称}
+                        {recipe.pose.角度 ? `${text(recipe.pose, '姿势名称')} · ${text(recipe.pose, '角度')}` : text(recipe.pose, '姿势名称')}
                       </div>
                     </div>
                   </>
