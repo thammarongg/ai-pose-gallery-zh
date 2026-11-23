@@ -47,6 +47,11 @@ const NODE_LIB_MAP = {
 const catalogueCache = {};
 const PAGE_SIZE = 60;
 
+// Widget values come from workflow JSON, which may be untrusted; escape before innerHTML.
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+
 function injectStylesheet() {
   if (document.getElementById("pca-comfy-styles")) return;
   const link = document.createElement("link");
@@ -464,13 +469,13 @@ class PoseAtlasModal {
 
       card.innerHTML = `
         <div class="pca-card-img-wrap">
-          <img class="pca-card-img" loading="lazy" src="${getThumbUrl(this.activeLib, item.id, item["缩略图"], this.useDepth)}" alt="${title}" />
-          <span class="pca-card-id">#${item.id}</span>
-          ${badge ? `<span class="pca-card-badge">${badge}</span>` : ""}
+          <img class="pca-card-img" loading="lazy" src="${esc(getThumbUrl(this.activeLib, item.id, item["缩略图"], this.useDepth))}" alt="${esc(title)}" />
+          <span class="pca-card-id">#${esc(item.id)}</span>
+          ${badge ? `<span class="pca-card-badge">${esc(badge)}</span>` : ""}
         </div>
         <div class="pca-card-meta">
-          <div class="pca-card-title" title="${title}">${title}</div>
-          <div class="pca-card-sub">${subText}</div>
+          <div class="pca-card-title" title="${esc(title)}">${esc(title)}</div>
+          <div class="pca-card-sub">${esc(subText)}</div>
         </div>
       `;
 
@@ -513,10 +518,10 @@ class PoseAtlasModal {
       const pill = document.createElement("div");
       pill.className = `pca-slot-pill ${this.activeLib === libKey ? "active" : ""}`;
       pill.innerHTML = `
-        <img src="${getThumbUrl(libKey, id, view?.缩略图 || row?.缩略图, this.useDepth)}" alt="${id}" />
+        <img src="${esc(getThumbUrl(libKey, id, view?.缩略图 || row?.缩略图, this.useDepth))}" alt="${esc(id)}" />
         <div>
-          <div style="font-weight:600;color:#fff;">${LIBRARIES[libKey].shortLabel}</div>
-          <div style="color:#9ca3af;font-family:monospace;">#${id}</div>
+          <div style="font-weight:600;color:#fff;">${esc(LIBRARIES[libKey].shortLabel)}</div>
+          <div style="color:#9ca3af;font-family:monospace;">#${esc(id)}</div>
         </div>
       `;
       pill.addEventListener("click", () => this.switchLibrary(libKey));
@@ -618,8 +623,8 @@ function attachNodePreviewWidget(node, nodeKind) {
         card.className = "pca-node-thumb-card";
         card.title = `点击更换${s.label}参考图`;
         card.innerHTML = `
-          <img src="${(s.lib === "costume" ? `/pose_character_atlas/image?library=costume&id=${encodeURIComponent(s.val)}&kind=thumb&view=${encodeURIComponent(findWidget(node, "costume_view")?.value || "front")}` : getThumbUrl(s.lib, s.val, null, useDepth))}" alt="${s.val}" />
-          <div class="pca-node-thumb-label">${s.label} #${s.val}</div>
+          <img src="${esc(s.lib === "costume" ? `/pose_character_atlas/image?library=costume&id=${encodeURIComponent(s.val)}&kind=thumb&view=${encodeURIComponent(findWidget(node, "costume_view")?.value || "front")}` : getThumbUrl(s.lib, s.val, null, useDepth))}" alt="${esc(s.val)}" />
+          <div class="pca-node-thumb-label">${esc(s.label)} #${esc(s.val)}</div>
         `;
         card.addEventListener("click", () => {
           modalInstance.open({ node, initialLib: s.lib, mode: "recipe" });
@@ -633,8 +638,8 @@ function attachNodePreviewWidget(node, nodeKind) {
       card.className = "pca-node-thumb-card";
       card.title = "点击打开图库选图";
       card.innerHTML = `
-        <img src="${(nodeKind === "costume" ? `/pose_character_atlas/image?library=costume&id=${encodeURIComponent(id)}&kind=thumb&view=${encodeURIComponent(findWidget(node, "costume_view")?.value || "front")}` : getThumbUrl(nodeKind, id, null, useDepth))}" alt="${id}" />
-        <div class="pca-node-thumb-label">${LIBRARIES[nodeKind].shortLabel}${nodeKind === "pose" && useDepth ? "(深度)" : ""} #${id}</div>
+        <img src="${esc(nodeKind === "costume" ? `/pose_character_atlas/image?library=costume&id=${encodeURIComponent(id)}&kind=thumb&view=${encodeURIComponent(findWidget(node, "costume_view")?.value || "front")}` : getThumbUrl(nodeKind, id, null, useDepth))}" alt="${esc(id)}" />
+        <div class="pca-node-thumb-label">${esc(LIBRARIES[nodeKind].shortLabel)}${nodeKind === "pose" && useDepth ? "(深度)" : ""} #${esc(id)}</div>
       `;
       card.addEventListener("click", () => {
         modalInstance.open({ node, initialLib: nodeKind, mode: "single" });
