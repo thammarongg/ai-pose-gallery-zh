@@ -1,4 +1,4 @@
-/* AI 角色三合一参考图集 ComfyUI 前端插件样式 */
+/* Styles for the AI character 3-in-1 reference gallery ComfyUI frontend plugin */
 .pca-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -275,7 +275,7 @@
   border-radius: 4px;
 }
 
-/* 节点内缩略图预览组件 */
+/* In-node thumbnail preview component */
 .pca-node-preview {
   display: flex;
   gap: 6px;

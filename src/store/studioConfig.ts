@@ -84,7 +84,7 @@ export const DEFAULT_API_CONFIG: ApiConfig = {
   },
 }
 
-// v1 → v2：旧版默认的 Qwen 2.1 预设引用了本机通常不存在的模型，自动切换为 Qwen Image Edit 2509
+// v1 → v2: the old default Qwen 2.1 preset referenced models that usually don't exist locally, so switch to Qwen Image Edit 2509 automatically
 const LEGACY_COMFY_BASE_URLS = ['http://127.0.0.1:8188', 'http://localhost:8188']
 
 function migrateComfy(
@@ -119,7 +119,7 @@ export function mergeStoredConfig(raw: unknown): ApiConfig {
     { ...DEFAULT_API_CONFIG.comfyuiParams, configVersion: 1, ...obj.comfyuiParams }
   )
   const activeProvider = obj.activeProvider ?? DEFAULT_API_CONFIG.activeProvider
-  // v3 起服务端 CORS 代理默认关闭，仅在切换到 Qwen / Doubao 时自动关联开启
+  // Since v3 the server-side CORS proxy is off by default and is only turned on automatically when switching to Qwen / Doubao
   const useProxy =
     storedVer < 3
       ? shouldEnableProxyByDefault(activeProvider)

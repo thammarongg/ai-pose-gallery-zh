@@ -24,12 +24,14 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { poseImagePath, poseThumbPath } from '@/lib/recipeImages'
+import { matchesSearch } from '@/lib/dataLabels'
+import { useDataLabels } from '@/lib/dataLang'
 import { cn } from '@/lib/utils'
 import { useStudio } from '@/store/studioStore'
 import type { PoseGroup, PoseItem } from '@/types/gallery'
 
 export const Route = createFileRoute('/poses')({
-  staticData: { title: '动作姿势库' },
+  staticData: { title: 'Pose Library' },
   loader: ({ context }) => context.queryClient.ensureQueryData(posesQuery),
   pendingComponent: () => <Skeleton className="h-[540px] rounded-[22px]" />,
   component: PosesPage,
@@ -38,6 +40,7 @@ export const Route = createFileRoute('/poses')({
 function PosesPage() {
   const { data } = useSuspenseQuery(posesQuery)
   const { recipe, togglePose, safeMode, requestUnlockNsfw, poseDepthMode, setPoseDepthMode } = useStudio()
+  const { lang, text, label } = useDataLabels()
 
   const [line, setLine] = useState('')
   const [category, setCategory] = useState('all')
@@ -66,8 +69,11 @@ function PosesPage() {
 
   const categories = useMemo(() => {
     const filtered = baseItems.filter((x) => !activeLine || x.体系 === activeLine)
-    return [...new Set(filtered.map((x) => x.分类).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-CN'))
-  }, [baseItems, activeLine])
+    const values = [...new Set(filtered.map((x) => x.分类).filter(Boolean))]
+    return lang === 'en'
+      ? values.sort((a, b) => label('pose', '分类', a).localeCompare(label('pose', '分类', b), 'en'))
+      : values.sort((a, b) => a.localeCompare(b, 'zh-CN'))
+  }, [baseItems, activeLine, lang, label])
 
   const q = query.trim().toLowerCase()
 
@@ -77,7 +83,7 @@ function PosesPage() {
       if (category !== 'all' && g.category !== category) return false
       return g.items.some((it) => {
         if (angle && it.角度 !== angle) return false
-        if (q && !`${it.姿势名称} ${it.id} ${it.分类} ${it.姿势编号} ${it.体系}`.toLowerCase().includes(q)) return false
+        if (!matchesSearch(it, q, `${it.姿势名称} ${it.id} ${it.分类} ${it.姿势编号} ${it.体系}`)) return false
         return true
       })
     })
@@ -88,7 +94,7 @@ function PosesPage() {
       if (activeLine && it.体系 !== activeLine) return false
       if (category !== 'all' && it.分类 !== category) return false
       if (angle && it.角度 !== angle) return false
-      if (q && !`${it.姿势名称} ${it.id} ${it.分类} ${it.姿势编号} ${it.体系}`.toLowerCase().includes(q)) return false
+      if (!matchesSearch(it, q, `${it.姿势名称} ${it.id} ${it.分类} ${it.姿势编号} ${it.体系}`)) return false
       return true
     })
   }, [baseItems, activeLine, category, angle, q])
@@ -139,10 +145,10 @@ function PosesPage() {
   return (
     <>
       <PageHeader
-        title="动作姿势库"
+        title="Pose Library"
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            {/* 素体白模 / 深度图 切换 */}
+            {/* Mannequin / depth map toggle */}
             <div className="inline-flex items-center rounded-lg border border-border/70 bg-muted p-0.5">
               <button
                 type="button"
@@ -154,7 +160,7 @@ function PosesPage() {
                     : 'text-muted-foreground hover:text-foreground'
                 )}
               >
-                素体白模
+                Mannequin
               </button>
               <button
                 type="button"
@@ -166,7 +172,7 @@ function PosesPage() {
                     : 'text-muted-foreground hover:text-foreground'
                 )}
               >
-                深度图 (Depth)
+                Depth Map
               </button>
             </div>
 
@@ -179,7 +185,7 @@ function PosesPage() {
                   setShown(60)
                 }}
               >
-                分组
+                Grouped
               </Button>
               <Button
                 variant={viewMode === 'single' ? 'default' : 'outline'}
@@ -189,14 +195,14 @@ function PosesPage() {
                   setShown(96)
                 }}
               >
-                单张
+                Single
               </Button>
             </div>
           </div>
         }
       />
 
-      {/* 体系切换药丸 */}
+      {/* Pose line filter pills */}
       <div className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:pb-0">
         <button
           type="button"
@@ -210,7 +216,7 @@ function PosesPage() {
             activeLine === '' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:text-foreground'
           )}
         >
-          全部 ({baseItems.length})
+          All ({baseItems.length})
         </button>
         {visibleLines.map((l) => {
           const cnt = data.items.filter((x) => x.体系 === l).length
@@ -229,7 +235,7 @@ function PosesPage() {
                 activeLine === l ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:text-foreground'
               )}
             >
-              {l} ({cnt}){isNsfw ? ' · 18+' : ''}
+              {label('pose', '体系', l)} ({cnt}){isNsfw ? ' · 18+' : ''}
             </button>
           )
         })}
@@ -245,12 +251,12 @@ function PosesPage() {
             }
             className="shrink-0 rounded-full border border-dashed border-rose-500/40 bg-rose-500/5 px-3.5 py-1.5 text-sm font-medium text-rose-600 transition-colors hover:bg-rose-500/10 dark:text-rose-400"
           >
-            🔒 解锁 18+ 性感/双人系 ({hiddenNsfwCount})
+            🔒 Unlock 18+ sexy/couple poses ({hiddenNsfwCount})
           </button>
         )}
       </div>
 
-      {/* 搜索与筛选面板 */}
+      {/* Search and filter panel */}
       <div className="grid gap-3 rounded-[22px] bg-muted p-4 @xl/main:grid-cols-2 @4xl/main:grid-cols-[minmax(0,1fr)_200px_minmax(0,auto)_auto]">
         <div className="relative">
           <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -260,7 +266,7 @@ function PosesPage() {
               setQuery(e.target.value)
               setShown(60)
             }}
-            placeholder="搜索姿势名称、编号 (如 P001)、分类或 ID…"
+            placeholder="Search by pose name, number, category, or ID (e.g. P001, sitting, kneeling, lying)…"
             className="bg-background pl-9"
           />
         </div>
@@ -273,13 +279,13 @@ function PosesPage() {
           }}
         >
           <SelectTrigger className="w-full bg-background">
-            <SelectValue placeholder="动作分类" />
+            <SelectValue placeholder="Pose category" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">全部动作分类</SelectItem>
+            <SelectItem value="all">All pose categories</SelectItem>
             {categories.map((c) => (
               <SelectItem key={c} value={c}>
-                {c}
+                {label('pose', '分类', c)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -299,20 +305,20 @@ function PosesPage() {
                 angle === a ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
               )}
             >
-              {a || '全部视角'}
+              {a ? label('pose', '角度', a) : 'All angles'}
             </button>
           ))}
         </div>
 
         <Button variant="ghost" size="sm" onClick={resetFilters} className="h-9">
           <RotateCcwIcon className="size-3.5" />
-          重置
+          Reset
         </Button>
       </div>
 
-      {/* 列表区 */}
+      {/* Results list */}
       {totalCount === 0 ? (
-        <EmptyState title="没有找到匹配的姿势" description="试试更换搜索词或重置筛选条件" />
+        <EmptyState title="No matching poses" description="Try a different search or reset the filters" />
       ) : viewMode === 'group' ? (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
           {filteredGroups.slice(0, shown).map((group, gIdx) => {
@@ -329,7 +335,7 @@ function PosesPage() {
                 >
                   <img
                     src={`/${poseThumbPath(item, poseDepthMode)}`}
-                    alt={`${group.name} · ${item.角度}`}
+                    alt={`${text(item, '姿势名称')} · ${text(item, '角度')}`}
                     loading="lazy"
                     className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                   />
@@ -338,7 +344,7 @@ function PosesPage() {
                       {group.number}
                     </span>
                     <span className="rounded-md bg-white/90 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-900 shadow-xs">
-                      {item.角度}
+                      {text(item, '角度')}
                     </span>
                   </div>
                   <button
@@ -353,19 +359,19 @@ function PosesPage() {
                     )}
                   >
                     {picked ? <CheckIcon className="size-3" /> : <PlusIcon className="size-3" />}
-                    {picked ? '已选' : '加入配方'}
+                    {picked ? 'Added' : 'Add to recipe'}
                   </button>
                 </div>
 
                 <div className="px-1.5 pt-2.5 pb-1.5">
-                  <div className="line-clamp-2 min-h-[36px] text-xs leading-snug font-semibold">{group.name}</div>
+                  <div className="line-clamp-2 min-h-[36px] text-xs leading-snug font-semibold">{text(item, '姿势名称')}</div>
                   <div className="mt-1 flex items-center justify-between text-[11px] text-muted-foreground">
-                    <span className="truncate">{group.system}</span>
-                    <span className="shrink-0 font-medium text-foreground/80">{group.category}</span>
+                    <span className="truncate">{text(item, '体系')}</span>
+                    <span className="shrink-0 font-medium text-foreground/80">{text(item, '分类')}</span>
                   </div>
                 </div>
 
-                {/* 5 角度缩略图切换条 */}
+                {/* Thumbnail strip for the 5 angles */}
                 <div className="mt-auto grid grid-cols-5 gap-1 pt-1">
                   {ANGLES.map((ang) => {
                     const angItem = group.angles[ang]
@@ -384,11 +390,11 @@ function PosesPage() {
                       >
                         <img
                           src={`/${poseThumbPath(angItem, poseDepthMode)}`}
-                          alt={ang}
+                          alt={text(angItem, '角度')}
                           loading="lazy"
                           className="aspect-square w-full rounded-md object-cover"
                         />
-                        <span className="mt-0.5 block text-center text-[9px] text-muted-foreground">{ang}</span>
+                        <span className="mt-0.5 block text-center text-[9px] text-muted-foreground">{text(angItem, '角度')}</span>
                       </button>
                     )
                   })}
@@ -413,7 +419,7 @@ function PosesPage() {
                 >
                   <img
                     src={`/${poseThumbPath(item, poseDepthMode)}`}
-                    alt={item.姿势名称}
+                    alt={text(item, '姿势名称')}
                     loading="lazy"
                     className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                   />
@@ -422,7 +428,7 @@ function PosesPage() {
                       {item.姿势编号}
                     </span>
                     <span className="rounded-md bg-white/90 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-900">
-                      {item.角度}
+                      {text(item, '角度')}
                     </span>
                   </div>
                   <button
@@ -437,11 +443,11 @@ function PosesPage() {
                     )}
                   >
                     {picked ? <CheckIcon className="size-3" /> : <PlusIcon className="size-3" />}
-                    {picked ? '已选' : '加入配方'}
+                    {picked ? 'Added' : 'Add to recipe'}
                   </button>
                 </div>
                 <div className="px-1.5 pt-2 pb-1">
-                  <div className="line-clamp-2 text-xs font-semibold">{item.姿势名称}</div>
+                  <div className="line-clamp-2 text-xs font-semibold">{text(item, '姿势名称')}</div>
                   <div className="mt-1 truncate font-mono text-[10px] text-muted-foreground">{item.id}</div>
                 </div>
               </div>
@@ -453,12 +459,12 @@ function PosesPage() {
       {shown < totalCount && (
         <div className="flex justify-center pt-2">
           <Button variant="outline" onClick={() => setShown((s) => s + 60)}>
-            加载更多（剩余 {totalCount - shown} {viewMode === 'group' ? '组' : '张'}）
+            Load more ({totalCount - shown} {viewMode === 'group' ? 'groups' : 'images'} left)
           </Button>
         </div>
       )}
 
-      {/* 高清大图预览弹窗 */}
+      {/* Full-size preview dialog */}
       <Dialog open={Boolean(viewer)} onOpenChange={(o) => !o && setViewer(null)}>
         <DialogContent className="max-h-[90dvh] w-[95vw] max-w-4xl overflow-y-auto p-0 sm:max-w-4xl">
           {viewer && (() => {
@@ -469,13 +475,13 @@ function PosesPage() {
             return (
               <div className="grid md:grid-cols-[1fr_300px]">
                 <div className="relative flex max-h-[78dvh] min-h-[min(360px,65dvh)] items-center justify-center bg-muted/60 p-4">
-                  <ZoomViewport imageUrl={`/${activeImgPath}`} alt={it.姿势名称} className="min-h-0 h-[58dvh]" />
+                  <ZoomViewport imageUrl={`/${activeImgPath}`} alt={text(it, '姿势名称')} className="min-h-0 h-[58dvh]" />
                   {grp && grp.order.length > 1 && (
                     <>
                       <Button
                         variant="secondary"
                         size="icon"
-                        aria-label="上一张图片" className="absolute top-1/2 left-3 min-h-11 min-w-11 -translate-y-1/2 rounded-full shadow"
+                        aria-label="Previous image" className="absolute top-1/2 left-3 min-h-11 min-w-11 -translate-y-1/2 rounded-full shadow"
                         onClick={() => {
                           const idx = grp.order.findIndex((x) => x.id === it.id)
                           const next = grp.order[(idx - 1 + grp.order.length) % grp.order.length]
@@ -487,7 +493,7 @@ function PosesPage() {
                       <Button
                         variant="secondary"
                         size="icon"
-                        aria-label="下一张图片" className="absolute top-1/2 right-3 min-h-11 min-w-11 -translate-y-1/2 rounded-full shadow"
+                        aria-label="Next image" className="absolute top-1/2 right-3 min-h-11 min-w-11 -translate-y-1/2 rounded-full shadow"
                         onClick={() => {
                           const idx = grp.order.findIndex((x) => x.id === it.id)
                           const next = grp.order[(idx + 1) % grp.order.length]
@@ -505,7 +511,7 @@ function PosesPage() {
                     <DialogHeader>
                       <div className="flex flex-wrap items-center gap-2">
                         <Badge>{it.姿势编号}</Badge>
-                        <Badge variant="outline">{it.角度}</Badge>
+                        <Badge variant="outline">{text(it, '角度')}</Badge>
                         <div className="ml-auto inline-flex items-center rounded-md border bg-muted p-0.5">
                           <button
                             type="button"
@@ -515,7 +521,7 @@ function PosesPage() {
                               !poseDepthMode ? 'bg-background text-foreground shadow-2xs' : 'text-muted-foreground'
                             )}
                           >
-                            白模
+                            Mannequin
                           </button>
                           <button
                             type="button"
@@ -525,11 +531,11 @@ function PosesPage() {
                               poseDepthMode ? 'bg-primary text-primary-foreground shadow-2xs' : 'text-muted-foreground'
                             )}
                           >
-                            深度图
+                            Depth map
                           </button>
                         </div>
                       </div>
-                      <DialogTitle className="mt-2 text-lg leading-snug">{it.姿势名称}</DialogTitle>
+                      <DialogTitle className="mt-2 text-lg leading-snug">{text(it, '姿势名称')}</DialogTitle>
                     </DialogHeader>
 
                     <div className="flex items-center justify-between rounded-lg bg-muted px-2.5 py-1.5 font-mono text-xs">
@@ -538,7 +544,7 @@ function PosesPage() {
                         type="button"
                         onClick={() => {
                           void navigator.clipboard.writeText(it.id)
-                          toast.success('已复制姿势 ID')
+                          toast.success('Pose ID copied')
                         }}
                         className="ml-2 shrink-0 text-primary hover:underline"
                       >
@@ -548,7 +554,7 @@ function PosesPage() {
 
                     {grp && (
                       <div>
-                        <div className="mb-1.5 text-xs font-medium text-muted-foreground">切换视角（← / →）</div>
+                        <div className="mb-1.5 text-xs font-medium text-muted-foreground">Switch angle (← / →)</div>
                         <div className="grid grid-cols-5 gap-1.5">
                           {ANGLES.map((ang) => {
                             const angItem = grp.angles[ang]
@@ -563,8 +569,8 @@ function PosesPage() {
                                   angItem.id === it.id ? 'border-primary bg-muted' : 'border-transparent opacity-70'
                                 )}
                               >
-                                <img src={`/${poseThumbPath(angItem, poseDepthMode)}`} alt={ang} className="aspect-square w-full rounded object-cover" />
-                                <span className="mt-0.5 block text-center text-[10px]">{ang}</span>
+                                <img src={`/${poseThumbPath(angItem, poseDepthMode)}`} alt={text(angItem, '角度')} className="aspect-square w-full rounded object-cover" />
+                                <span className="mt-0.5 block text-center text-[10px]">{text(angItem, '角度')}</span>
                               </button>
                             )
                           })}
@@ -573,13 +579,13 @@ function PosesPage() {
                     )}
 
                     <dl className="grid grid-cols-[68px_1fr] gap-y-1.5 text-xs">
-                      <dt className="text-muted-foreground">所属体系</dt>
-                      <dd className="font-medium">{it.体系}</dd>
-                      <dt className="text-muted-foreground">动作分类</dt>
-                      <dd className="font-medium">{it.分类}</dd>
-                      <dt className="text-muted-foreground">当前模式</dt>
-                      <dd className="font-medium">{poseDepthMode ? '深度图 (Depth Map)' : '3D 素体白模'}</dd>
-                      <dt className="text-muted-foreground">原图尺寸</dt>
+                      <dt className="text-muted-foreground">Pose line</dt>
+                      <dd className="font-medium">{text(it, '体系')}</dd>
+                      <dt className="text-muted-foreground">Category</dt>
+                      <dd className="font-medium">{text(it, '分类')}</dd>
+                      <dt className="text-muted-foreground">Current mode</dt>
+                      <dd className="font-medium">{poseDepthMode ? 'Depth map' : '3D mannequin'}</dd>
+                      <dt className="text-muted-foreground">Original size</dt>
                       <dd className="font-medium">900 × 1200 {poseDepthMode ? 'WebP' : 'PNG'}</dd>
                     </dl>
                   </div>
@@ -587,19 +593,19 @@ function PosesPage() {
                   <div className="flex flex-col gap-2">
                     <Button onClick={() => togglePose(it)} variant={picked ? 'secondary' : 'default'}>
                       {picked ? <CheckIcon className="size-4" /> : <PlusIcon className="size-4" />}
-                      {picked ? '已在角色配方中（点击移除）' : `加入角色配方（${poseDepthMode ? '深度图' : '白模'}）`}
+                      {picked ? 'In your character recipe (click to remove)' : `Add to character recipe (${poseDepthMode ? 'depth map' : 'mannequin'})`}
                     </Button>
                     <div className="grid grid-cols-2 gap-2">
                       <Button variant="outline" size="sm" asChild>
                         <a href={`/${activeImgPath}`} download={`${it.id}${poseDepthMode ? '_depth.webp' : '.png'}`}>
                           <DownloadIcon className="size-3.5" />
-                          下载{poseDepthMode ? '深度图' : ' PNG'}
+                          Download{poseDepthMode ? ' depth map' : ' PNG'}
                         </a>
                       </Button>
                       <Button variant="outline" size="sm" asChild>
                         <a href={`/${activeImgPath}`} target="_blank" rel="noopener noreferrer">
                           <ExternalLinkIcon className="size-3.5" />
-                          新窗口原图
+                          Open original
                         </a>
                       </Button>
                     </div>

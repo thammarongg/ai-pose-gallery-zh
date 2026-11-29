@@ -24,25 +24,25 @@ export interface NavGroup {
 
 export const navGroups: NavGroup[] = [
   {
-    label: '工作台',
+    label: 'Workspace',
     items: [
-      { title: '图库总览', to: '/', icon: LayoutDashboardIcon },
-      { title: 'AI 角色合成台', to: '/studio', icon: SparklesIcon, badge: 'PRO' },
+      { title: 'Gallery Overview', to: '/', icon: LayoutDashboardIcon },
+      { title: 'AI Character Studio', to: '/studio', icon: SparklesIcon, badge: 'PRO' },
     ],
   },
   {
-    label: '三大参考图库',
+    label: 'Reference Galleries',
     items: [
-      { title: '动作姿势库', to: '/poses', icon: PersonStandingIcon, badge: '1,439' },
-      { title: '服装穿搭库', to: '/costumes', icon: ShirtIcon, badge: '3,224' },
-      { title: '人像颜值库', to: '/portraits', icon: UserRoundIcon, badge: '1,499' },
+      { title: 'Pose Library', to: '/poses', icon: PersonStandingIcon, badge: '1,439' },
+      { title: 'Costume Library', to: '/costumes', icon: ShirtIcon, badge: '3,224' },
+      { title: 'Portrait Library', to: '/portraits', icon: UserRoundIcon, badge: '1,499' },
     ],
   },
   {
-    label: '配置与说明',
+    label: 'Settings & Help',
     items: [
-      { title: 'API 接口配置', to: '/settings', icon: KeyRoundIcon },
-      { title: '使用说明与免责声明', to: '/guide', icon: BookOpenIcon },
+      { title: 'API Settings', to: '/settings', icon: KeyRoundIcon },
+      { title: 'Guide & Disclaimer', to: '/guide', icon: BookOpenIcon },
     ],
   },
 ]

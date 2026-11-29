@@ -1,34 +1,36 @@
 ---
 name: costume-reference
-description: 日常服装穿搭参考图库（春夏秋冬/派对礼服/泳装度假，1068 套），按季节、单品、颜色、风格检索整套穿搭参考图，作为生图/生视频的换装参考。
+description: "Everyday outfit reference library (spring, summer, fall, winter, party and formal wear, swimwear and resort; 1068 sets). Look up complete outfit reference images by season, item, color, or style to use as costume references for image/video generation."
 ---
 
-# 服装参考·日常
+# Costume Reference · Everyday
 
-服装穿搭参考库：1068 套整套穿搭参考图（每张是一套无人物的平铺/悬浮展示造型，含鞋包配饰），带中文单品标签与英文 Prompt 关键词。图片位于仓库 `img/costume/` 目录，请保留仓库目录结构使用。
+Outfit reference library: 1068 complete outfit reference images (each shows one outfit as a person-free flat-lay or floating display, including shoes, bags, and accessories), with Chinese item tags and English prompt keywords. Images live in the repo's `img/costume/` directory; keep the repo's directory structure intact.
 
-## 何时使用
+## When to use
 
-用户要给角色换装、指定某季节/场合的穿搭、或描述的服装难以用文字精确控制时。
+When the user wants to change a character's outfit, specify an outfit for a particular season or occasion, or describes clothing that is hard to control precisely with text.
 
-## 用法
+## How to use
 
-1. 按下方「分类概览」确定分类；把用户描述拆成单品/颜色/材质关键词（如「白色 针织 半身裙」）。
-2. 在 `references/catalog.csv` 的 `服装名称`、`标签`、`英文关键词` 列里检索（`grep` 多个关键词取交集），挑 1-3 套最贴近的；拿不准时把候选的服装名称列给用户选。
-   `catalog.csv` 有 1068 行，请用 `grep` / 按列筛选只读取相关行，不要把整份文件读入上下文。
-3. 取该行 `图片` 列（相对本技能根目录的路径，如 `../../img/costume/SPR-0001.webp`），作为**服装参考图**传给生图/生视频模型，提示词注明「仅参考服装款式与配色，不参考人物脸部、发型、姿势与背景」，并附上该行 `英文关键词` 提升还原度。
-4. 同时有角色图时：角色图负责脸和发型，服装图负责穿搭；需要固定动作再配合姿势参考技能。
+1. Use the "Category overview" below to pick a category, then break the user's description into item, color, and material keywords (e.g. `白色 针织 半身裙`: white, knit, skirt). The `服装名称` and `标签` columns are in Chinese; `英文关键词` is in English.
+2. Search the `服装名称` (costume name), `标签` (tags), and `英文关键词` (English keywords) columns of `references/catalog.csv` (`grep` for several keywords and intersect the results), and pick the 1-3 closest sets. If unsure, list the candidates' costume names for the user to choose from.
+   `catalog.csv` has 1068 rows; use `grep` or column filters to read only the relevant rows, and don't load the whole file into context.
+3. Take that row's `图片` (image path) column (a path relative to this skill's root, e.g. `../../img/costume/SPR-0001.webp`) and pass it to the image/video model as a **costume reference image**. State in the prompt: "Reference only the clothing style and color scheme; do not reference the person's face, hairstyle, pose, or background." Append that row's `英文关键词` to improve fidelity.
+4. When there is also a character image, the character image supplies the face and hairstyle and the costume image supplies the outfit; if a fixed pose is needed, combine with a pose reference skill.
 
-## 注意
+## Notes
 
-- 参考图仅用于服装/人像特征参考，生成内容须遵守所用平台的内容规范；不要用于冒充真实人物。
-- 图片著作权归原作者ギア（ai-costume-gallery.pages.dev / ai-portrait-gallery.pages.dev），中文整理 anhao/ai-pose-gallery-zh；仅供个人创作参考，不得商用。
+- Reference images are for clothing/portrait feature reference only; generated content must comply with the content policy of the platform used. Do not use them to impersonate real people.
+- Image copyright belongs to the original author ギア (ai-costume-gallery.pages.dev / ai-portrait-gallery.pages.dev); Chinese curation by anhao/ai-pose-gallery-zh. For personal creative reference only; commercial use is not permitted.
 
-## 分类概览
+## Category overview
 
-- **春季穿搭**（215 套）常见标签：包、迷你、白色、半身裙、蝴蝶结、黑色、米色、象牙白、针织、吊带衫、凉鞋、开衫、短袜、夹克、连衣裙、牛仔、项链、中长、长裤、蓝色、百褶、绿色、运动鞋、蕾丝、灰色
-- **夏季穿搭**（254 套）常见标签：包、凉鞋、白色、短袜、黑色、迷你、项链、蕾丝、半身裙、连衣裙、牛仔、蝴蝶结、衬衫、开衫、银色、皮质、蓝色、运动鞋、短裤、托特包、吊带衫、针织、长裤、金色、百褶
-- **秋季穿搭**（244 套）常见标签：包、黑色、针织、棕色、靴子、迷你、皮质、半身裙、蝴蝶结、连裤袜、开衫、连衣裙、短袜、长裤、麂皮、大衣、乐福鞋、金色、牛仔、百褶、象牙白、项链、夹克、米色、酒红色
-- **冬季穿搭**（253 套）常见标签：针织、靴子、黑色、包、迷你、毛绒、半身裙、连裤袜、棕色、皮质、灰色、夹克、连衣裙、象牙白、红色、羊毛、长裤、大衣、米色、短袜、蝴蝶结、麂皮、银色、吊带衫、高领
-- **派对・礼服**（48 套）常见标签：连衣裙、高跟鞋、迷你、连裤袜、缎面、浅口单鞋、手套、半身裙、吊带衫、中长、蕾丝、蝴蝶结、薄荷绿、包、薄纱、项链、黑色、丝绒、雪纺、粉色、蓝色、米色、象牙白、红色、薰衣草紫
-- **泳装・度假**（54 套）常见标签：凉鞋、包、半身裙、泳衣、礼帽、荷叶边、衬衫、迷你、薄荷绿、开衫、短裤、托特包、蓝色、金色、腰带、墨镜、蝴蝶结、波点、黑色、针织、碎花、长裤、项链、夹克、运动鞋
+Bold names are the exact `分类` (category) values. Tags are `标签` values, each followed by an English gloss.
+
+- **春季穿搭** (spring outfits, 215 sets). Common tags: 包 bag, 迷你 mini, 白色 white, 半身裙 skirt, 蝴蝶结 ribbon/bow, 黑色 black, 米色 beige, 象牙白 ivory, 针织 knit, 吊带衫 camisole, 凉鞋 sandals, 开衫 cardigan, 短袜 socks, 夹克 jacket, 连衣裙 dress, 牛仔 denim, 项链 necklace, 中长 midi, 长裤 pants, 蓝色 blue, 百褶 pleated, 绿色 green, 运动鞋 sneakers, 蕾丝 lace, 灰色 gray
+- **夏季穿搭** (summer outfits, 254 sets). Common tags: 包 bag, 凉鞋 sandals, 白色 white, 短袜 socks, 黑色 black, 迷你 mini, 项链 necklace, 蕾丝 lace, 半身裙 skirt, 连衣裙 dress, 牛仔 denim, 蝴蝶结 ribbon/bow, 衬衫 shirt, 开衫 cardigan, 银色 silver, 皮质 leather, 蓝色 blue, 运动鞋 sneakers, 短裤 shorts, 托特包 tote, 吊带衫 camisole, 针织 knit, 长裤 pants, 金色 gold, 百褶 pleated
+- **秋季穿搭** (fall outfits, 244 sets). Common tags: 包 bag, 黑色 black, 针织 knit, 棕色 brown, 靴子 boots, 迷你 mini, 皮质 leather, 半身裙 skirt, 蝴蝶结 ribbon/bow, 连裤袜 tights, 开衫 cardigan, 连衣裙 dress, 短袜 socks, 长裤 pants, 麂皮 suede, 大衣 coat, 乐福鞋 loafers, 金色 gold, 牛仔 denim, 百褶 pleated, 象牙白 ivory, 项链 necklace, 夹克 jacket, 米色 beige, 酒红色 burgundy
+- **冬季穿搭** (winter outfits, 253 sets). Common tags: 针织 knit, 靴子 boots, 黑色 black, 包 bag, 迷你 mini, 毛绒 fur, 半身裙 skirt, 连裤袜 tights, 棕色 brown, 皮质 leather, 灰色 gray, 夹克 jacket, 连衣裙 dress, 象牙白 ivory, 红色 red, 羊毛 wool, 长裤 pants, 大衣 coat, 米色 beige, 短袜 socks, 蝴蝶结 ribbon/bow, 麂皮 suede, 银色 silver, 吊带衫 camisole, 高领 turtleneck
+- **派对・礼服** (party · formal wear, 48 sets). Common tags: 连衣裙 dress, 高跟鞋 heels, 迷你 mini, 连裤袜 tights, 缎面 satin, 浅口单鞋 pumps, 手套 gloves, 半身裙 skirt, 吊带衫 camisole, 中长 midi, 蕾丝 lace, 蝴蝶结 ribbon/bow, 薄荷绿 mint green, 包 bag, 薄纱 tulle, 项链 necklace, 黑色 black, 丝绒 velvet, 雪纺 chiffon, 粉色 pink, 蓝色 blue, 米色 beige, 象牙白 ivory, 红色 red, 薰衣草紫 lavender
+- **泳装・度假** (swimwear · resort, 54 sets). Common tags: 凉鞋 sandals, 包 bag, 半身裙 skirt, 泳衣 swimsuit, 礼帽 hat, 荷叶边 frill, 衬衫 shirt, 迷你 mini, 薄荷绿 mint green, 开衫 cardigan, 短裤 shorts, 托特包 tote, 蓝色 blue, 金色 gold, 腰带 belt, 墨镜 sunglasses, 蝴蝶结 ribbon/bow, 波点 polka dot, 黑色 black, 针织 knit, 碎花 floral, 长裤 pants, 项链 necklace, 夹克 jacket, 运动鞋 sneakers

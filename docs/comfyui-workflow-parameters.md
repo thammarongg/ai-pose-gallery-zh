@@ -1,12 +1,12 @@
-# ComfyUI 工作流高级参数
+# ComfyUI workflow advanced parameters
 
-导入 API 工作流并连接 ComfyUI 后，高级区会根据实际节点定义识别可编辑的布尔、数值、字符串和枚举。连线、隐藏输入及强制连接的输入不生成编辑控件。
+After you import an API workflow and connect to ComfyUI, the advanced section detects editable booleans, numbers, strings, and enums from the actual node definitions. Linked inputs, hidden inputs, and force-linked inputs don't get edit controls.
 
-未修改的参数沿用原工作流。修改只应用于提交和导出的副本，不改写导入原文；可以逐项或全部恢复。切换工作流不会把旧节点编号对应的覆盖值误用到新图。
+Unmodified parameters keep the original workflow's values. Changes apply only to the copy that is submitted and exported, never rewriting the imported original, and can be reset one by one or all at once. Switching workflows won't misapply overrides keyed to old node IDs to the new graph.
 
-## 可选的显示声明
+## Optional display declarations
 
-以下 `studio` 元数据是本项目的扩展约定，不是 ComfyUI 标准。未声明的普通 API 仍可识别其可编辑参数。
+The `studio` metadata below is an extension convention of this project, not a ComfyUI standard. A plain API workflow without these declarations still has its editable parameters detected.
 
 ```json
 {
@@ -14,16 +14,16 @@
     "class_type": "PrimitiveInt",
     "inputs": { "value": 0 },
     "_meta": {
-      "title": "输出模式",
+      "title": "Output mode",
       "studio": {
         "controls": [{
           "input": "value",
-          "label": "输出类型",
-          "description": "选择此工作流实现的输出形式。",
-          "group": "输出",
+          "label": "Output type",
+          "description": "Choose the output form this workflow implements.",
+          "group": "Output",
           "options": [
-            { "value": 0, "label": "单个人物" },
-            { "value": 1, "label": "设定页" }
+            { "value": 0, "label": "Single character" },
+            { "value": 1, "label": "Character sheet" }
           ]
         }]
       }
@@ -32,28 +32,28 @@
 }
 ```
 
-`controls` 将真实已有字段列为推荐参数，并可提供名称、说明、分组和枚举标签；它不能创建不存在的字段、改变连接类型或绕过节点定义的值域。没有推荐声明的可编辑字段进入折叠的“其他参数”。`hiddenInputs` 可列出不希望显示或覆盖的字段名，例如内部路由的比较符、正则表达式及固定配置。
+`controls` lists real, existing fields as recommended parameters and can provide names, descriptions, groups, and enum labels; it cannot create fields that don't exist, change link types, or bypass the value range defined by the node. Editable fields without a recommendation go into the collapsed "Other parameters" section. `hiddenInputs` can list field names you don't want shown or overridden, such as comparison operators for internal routing, regular expressions, and fixed configuration.
 
-自动计算的布尔连线不会变成手动开关。工作流若需“自动／开启／关闭”，应提供真实的模式常量，并在图内实现对应分支。
+Automatically computed boolean links don't become manual toggles. If a workflow needs "Auto / On / Off", it should provide a real mode constant and implement the matching branches inside the graph.
 
-## 高级参考图片
+## Advanced reference images
 
-未绑定到主三槽或参考拼图映射的图片加载节点，可在高级区上传替换图片。普通图片节点未上传时保留原工作流图片；支持空值的设定集节点未提供时明确清空。
+Image loader nodes that aren't bound to the three main slots or the reference composite mapping can have replacement images uploaded in the advanced section. Ordinary image nodes keep the original workflow's image when nothing is uploaded; character sheet nodes that accept empty values are explicitly cleared when nothing is provided.
 
-为完整设定集加载节点添加 `_meta.studio.imageRole: "character_sheet"` 后，它会显示为角色设定集入口，不参与主三槽的自动映射。上传图片沿用最长边1024的读取方式，保存在 IndexedDB；localStorage 配方备份不包含这些图片。
+After you add `_meta.studio.imageRole: "character_sheet"` to a full character sheet loader node, it appears as a character sheet input and is excluded from automatic mapping to the three main slots. Uploaded images are read with the same longest-side-1024 handling and saved in IndexedDB; the localStorage recipe backup doesn't include these images.
 
-设定集作为输入和设定页作为输出是不同用途。元数据只描述入口和控件，实际生成能力必须由 API 内的节点与连接实现。
+A character sheet as input and a character sheet page as output serve different purposes. The metadata only describes inputs and controls; the actual generation capability must be implemented by the nodes and links in the API workflow.
 
-## 允许的参考组合
+## Allowed reference combinations
 
-工作流可在一个节点的 `_meta.studio.referenceCombinations` 声明允许输入的节点集合，例如：
+A workflow can declare the allowed sets of input nodes in one node's `_meta.studio.referenceCombinations`, for example:
 
 ```json
 [["1", "2"], ["1", "3"], ["2", "3"], ["1", "2", "3"], ["31"]]
 ```
 
-网页按用户实际提供的图片精确匹配集合；JSON 残留图片不算用户已提供。不声明此字段的旧工作流仍遵循原有映射与必填检查。
+The web page matches sets exactly against the images the user actually provided; images left over in the JSON don't count as user-provided. Older workflows that don't declare this field still follow the original mapping and required-input checks.
 
-“导出当前 API”包括选定的高级参数和当前提示词；图片上传发生在提交时，导出不会把浏览器里的图片打包进 JSON。也可从 JSON 编辑窗口导出原始 API。
+"Export current API" includes the selected advanced parameters and the current prompt; image uploads happen at submission time, so exporting doesn't bundle the browser's images into the JSON. You can also export the original API from the JSON editor dialog.
 
-部分 ComfyUI 画布转 API 工具只保留节点标题，会丢弃自定义 `studio` 元数据。需要保留推荐控件和组合声明时，请使用包含该声明的 API 文件。
+Some ComfyUI canvas-to-API tools keep only node titles and drop custom `studio` metadata. To keep the recommended controls and combination declarations, use an API file that contains those declarations.

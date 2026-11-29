@@ -20,12 +20,77 @@ const MIME: Record<string, string> = {
   '.txt': 'text/plain; charset=utf-8',
 }
 
-// 开发与预览时：
-// 1. 直接挂载仓库根目录下的 data/、thumbs/、img/，避免拷贝 6.8 GB 素材
-// 2. 提供 /api/proxy 同源转发接口，解决 DashScope (Qwen) / 火山方舟 (Doubao) 官方接口的浏览器 CORS 限制
+// Deploy domain is configured at build time, never hard-coded: SITE_URL=https://example.com bash scripts/build.sh
+// Without SITE_URL the build omits canonical/og:url/absolute og:image and the sitemap; robots.txt is always generated.
+function siteUrl(): string {
+  const raw = (process.env.SITE_URL || '').trim()
+  if (!raw) return ''
+  let url: URL
+  try {
+    url = new URL(raw)
+  } catch {
+    throw new Error(`SITE_URL is not a valid URL: ${raw}`)
+  }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new Error(`SITE_URL must be http(s): ${raw}`)
+  return url.origin + url.pathname.replace(/\/+$/, '') + '/'
+}
+
+const escapeAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+
+function robotsTxt(base: string): string {
+  return `User-agent: *\nAllow: /\n${base ? `\nSitemap: ${base}sitemap.xml\n` : ''}`
+}
+
+function sitemapXml(base: string): string {
+  const lastmod = new Date().toISOString().slice(0, 10)
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>${base}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n  </url>\n</urlset>\n`
+}
+
+function siteMetaPlugin(): Plugin {
+  const base = siteUrl()
+  const serveGenerated = (req: any, res: any, next: any) => {
+    const p = (req.url || '').split('?')[0]
+    if (p === '/robots.txt' || (p === '/sitemap.xml' && base)) {
+      res.setHeader('Content-Type', p === '/robots.txt' ? 'text/plain; charset=utf-8' : 'application/xml; charset=utf-8')
+      res.end(p === '/robots.txt' ? robotsTxt(base) : sitemapXml(base))
+      return
+    }
+    next()
+  }
+  return {
+    name: 'site-meta-plugin',
+    transformIndexHtml(html) {
+      const marker = /<!-- site-url-meta:[^>]*-->\n?/
+      if (!base) return html.replace(marker, '')
+      const b = escapeAttr(base)
+      const tags = [
+        `<link rel="canonical" href="${b}">`,
+        `<link rel="sitemap" type="application/xml" href="/sitemap.xml">`,
+        `<meta property="og:url" content="${b}">`,
+        `<meta property="og:image" content="${b}og-cover.jpg">`,
+        `<meta name="twitter:image" content="${b}og-cover.jpg">`,
+      ].join('\n')
+      return html.replace(marker, tags + '\n')
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robotsTxt(base) })
+      if (base) this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemapXml(base) })
+    },
+    configureServer(server) {
+      server.middlewares.use(serveGenerated)
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(serveGenerated)
+    },
+  }
+}
+
+// During dev and preview:
+// 1. Serve data/, thumbs/, img/ straight from the repo root to avoid copying 6.8 GB of assets
+// 2. Provide a same-origin /api/proxy forwarder to work around browser CORS limits on the official DashScope (Qwen) / Volcengine Ark (Doubao) APIs
 function localAssetsAndProxyPlugin(): Plugin {
   const rootDir = import.meta.dirname
-  const prefixes = ['/data/', '/thumbs/', '/img/', '/og-cover.jpg', '/robots.txt', '/sitemap.xml']
+  const prefixes = ['/data/', '/thumbs/', '/img/', '/og-cover.jpg']
 
   const handleProxy = async (req: any, res: any) => {
     try {
@@ -84,8 +149,8 @@ function localAssetsAndProxyPlugin(): Plugin {
   }
 }
 
-// 本地 ComfyUI 同源代理：浏览器请求 /comfy/* → ComfyUI（默认 Desktop 端口 8000）
-// 这样无需修改 ComfyUI 的 --enable-cors-header 白名单。可用环境变量 COMFYUI_URL 指定其他地址。
+// Same-origin proxy for local ComfyUI: browser requests /comfy/* -> ComfyUI (Desktop default port 8000)
+// This avoids changing ComfyUI's --enable-cors-header allowlist. Set the COMFYUI_URL env var to use another address.
 const COMFYUI_URL = process.env.COMFYUI_URL || 'http://127.0.0.1:8000'
 const comfyProxy = {
   '/comfy': {
@@ -94,7 +159,7 @@ const comfyProxy = {
     ws: true,
     rewrite: (p: string) => p.replace(/^\/comfy/, '') || '/',
     configure: (proxy: any) => {
-      // ComfyUI 对带 Origin 的跨源请求做校验，代理转发时去掉浏览器 Origin，按同源请求处理
+      // ComfyUI validates cross-origin requests that carry an Origin header; strip the browser Origin when proxying so it is treated as same-origin
       proxy.on('proxyReq', (proxyReq: any) => proxyReq.removeHeader('origin'))
       proxy.on('proxyReqWs', (proxyReq: any) => proxyReq.removeHeader('origin'))
     },
@@ -104,6 +169,7 @@ const comfyProxy = {
 export default defineConfig({
   publicDir: false,
   plugins: [
+    siteMetaPlugin(),
     localAssetsAndProxyPlugin(),
     tanstackRouter({ target: 'react', autoCodeSplitting: true }),
     react(),

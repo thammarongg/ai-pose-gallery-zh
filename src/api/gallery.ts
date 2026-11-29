@@ -1,4 +1,5 @@
 import { queryOptions } from '@tanstack/react-query'
+import type { LabelsEn } from '@/lib/dataLabels'
 import type { CostumeItem, PortraitItem, PoseGroup, PoseItem } from '@/types/gallery'
 
 export const ANGLES = ['正面', '俯视', '仰视', '侧面', '斜侧'] as const
@@ -79,7 +80,7 @@ export const posesQuery = queryOptions({
   staleTime: Infinity,
   queryFn: async () => {
     const res = await fetch('/data/pose-zh.json')
-    if (!res.ok) throw new Error(`加载姿势数据失败: HTTP ${res.status}`)
+    if (!res.ok) throw new Error(`Failed to load pose data: HTTP ${res.status}`)
     const data = (await res.json()) as PoseItem[]
     return buildPoseGroups(data)
   },
@@ -91,7 +92,7 @@ export const costumesQuery = queryOptions({
   queryFn: async () => {
     const lists = await Promise.all(['/data/costume-zh.json', '/data/costume-anime-zh.json', '/data/costume-gia-anime-zh.json', '/data/costume-shisei-zh.json'].map(async (url) => {
       const res = await fetch(url)
-      if (!res.ok) throw new Error(`加载服装数据失败: HTTP ${res.status}`)
+      if (!res.ok) throw new Error(`Failed to load costume data: HTTP ${res.status}`)
       return (await res.json()) as CostumeItem[]
     }))
     return lists.flat()
@@ -103,7 +104,21 @@ export const portraitsQuery = queryOptions({
   staleTime: Infinity,
   queryFn: async () => {
     const res = await fetch('/data/portrait-zh.json')
-    if (!res.ok) throw new Error(`加载人像数据失败: HTTP ${res.status}`)
+    if (!res.ok) throw new Error(`Failed to load portrait data: HTTP ${res.status}`)
     return (await res.json()) as PortraitItem[]
+  },
+})
+
+/** English labels for bare data values. Optional: on any failure the UI shows the Chinese values. */
+export const labelsEnQuery = queryOptions({
+  queryKey: ['gallery', 'labels-en'],
+  staleTime: Infinity,
+  retry: false,
+  queryFn: async () => {
+    const res = await fetch('/data/labels-en.json')
+    if (!res.ok) throw new Error(`Failed to load English labels: HTTP ${res.status}`)
+    const data = (await res.json()) as unknown
+    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('English labels file is malformed')
+    return data as LabelsEn
   },
 })

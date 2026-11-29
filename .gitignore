@@ -10,12 +10,12 @@ __pycache__/
 .venv/
 venv/
 
-# 工具产物
+# Tool output
 *.part
 download_failed.txt
 verify_failed.txt
 
-# 本地/编辑器
+# Local / editor
 .workbuddy/
 .idea/
 .vscode/
@@ -23,7 +23,7 @@ node_modules/
 .wrangler/
 .tanstack/
 
-# 构建产物与原始 PNG 备份（不上传 Git）
+# Build output and original PNG backups (not committed to Git)
 dist/
 backups/
 img/costume/*.png

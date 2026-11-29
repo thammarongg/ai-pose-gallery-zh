@@ -17,8 +17,8 @@ export function ComfyConnectionStatus({ compact = false }: { compact?: boolean }
     {!compact && <>
       {info && status === 'connected' && <span>{info}</span>}
       {error && <span className="break-words text-destructive">{error}</span>}
-      <span className="text-muted-foreground">{checkedAt ? `最近检测 ${new Date(checkedAt).toLocaleTimeString()}` : '尚无检测记录'}；HTTP 检测不代表任务 WebSocket 已连接</span>
+      <span className="text-muted-foreground">{checkedAt ? `Last checked ${new Date(checkedAt).toLocaleTimeString()}` : 'Not checked yet'}; a passing HTTP check does not mean the task WebSocket is connected</span>
     </>}
-    <Button type="button" size="sm" variant="outline" className="min-h-11" disabled={status === 'checking'} onClick={() => void checkComfyConnection(true)}>检测连接</Button>
+    <Button type="button" size="sm" variant="outline" className="min-h-11" disabled={status === 'checking'} onClick={() => void checkComfyConnection(true)}>Test connection</Button>
   </div>
 }

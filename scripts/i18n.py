@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""日文 → 中文 译文映射（去重后的唯一字符串）。"""
+"""Japanese -> Chinese translation maps (unique strings after deduplication)."""
 
 SYSTEM = {
     "全身1人・セクシー系": "全身单人・性感系",
@@ -337,7 +337,7 @@ POSE = {
 }
 
 # ==============================================================================
-# 2. COSTUME (服装穿搭) 词典与短语翻译
+# 2. COSTUME (outfits) dictionary and phrase translation
 # ==============================================================================
 
 COSTUME_CATEGORY = {
@@ -449,9 +449,8 @@ COSTUME_NOUNS = {
 COSTUME_WORD_ALL = {**COSTUME_COLORS, **COSTUME_MODIFIERS, **COSTUME_NOUNS}
 
 
-def translate_costume_keywords(kw: str) -> tuple[str, list[str]]:
-    """将服装英文关键词串解析为（自然中文服装名, 独立中文词条列表）。"""
-    tokens = kw.split()
+def merge_costume_tokens(tokens: list[str]) -> list[str]:
+    """Group raw keyword tokens into phrase units (shared by the Chinese and English composers)."""
     merged = []
     i = 0
     while i < len(tokens):
@@ -501,6 +500,14 @@ def translate_costume_keywords(kw: str) -> tuple[str, list[str]]:
         else:
             merged.append(t)
             i += 1
+
+    return merged
+
+
+def translate_costume_keywords(kw: str) -> tuple[str, list[str]]:
+    """Parse an English costume keyword string into (a natural Chinese costume name, a list of separate Chinese terms)."""
+    tokens = kw.split()
+    merged = merge_costume_tokens(tokens)
 
     ext_mods = dict(COSTUME_MODIFIERS, ribbon_mod="蝴蝶结", camisole_mod="吊带", corset_mod="束腰")
     ext_nouns = dict(
@@ -553,7 +560,7 @@ def translate_costume_keywords(kw: str) -> tuple[str, list[str]]:
 
 
 # ==============================================================================
-# 3. PORTRAIT (人像颜值・发型) 词典
+# 3. PORTRAIT (faces and hairstyles) dictionary
 # ==============================================================================
 
 PORTRAIT_SECTION = {

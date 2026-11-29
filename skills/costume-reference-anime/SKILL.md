@@ -1,16 +1,16 @@
 ---
 name: costume-reference-anime
-description: 检索 CharaDB 公开版440套二次元服装的中文名称、分类与Danbooru标签；图片需联网读取原站并遵守独立来源条件。
+description: "Search the Chinese names, categories, and Danbooru tags of the 440 anime-style outfits in the public CharaDB release. Images must be loaded online from the original site and are subject to that source's separate terms."
 ---
 
-# 二次元服装参考
+# Anime Costume Reference
 
-在 `references/catalog.csv` 中按中文名称、分类、英文关键词或 `charadb-Oxxx` ID 检索。数据从官方固定提交导入，图片不随仓库分发。完整来源说明见仓库根目录 `NOTICE.md`，来源版本见 `data/charadb/source.json`。
+Search `references/catalog.csv` by Chinese name (`服装名称`, costume name), category (`分类`), English keywords (`英文关键词`), or `charadb-Oxxx` ID (`ID`). The data was imported from a pinned official commit; images are not distributed with the repo. See `NOTICE.md` at the repo root for full source notes and `data/charadb/source.json` for the source version.
 
-1. 默认提供1—3个候选的名称、ID、原始英文标签和来源链接，不随机混入现实服装。
-2. 先告知使用者：CharaDB 图片仅供参考，禁止用于表现真实人物或未成年人，禁止原图或加工图再分发、转载和转售；图片不适用MIT/CC0，无需署名。远程展示及向模型传图未取得额外授权，不能认为热链自动允许。
-3. 仅在使用者明确选择且确认用途符合作者条件后，才读取CSV内的精确原站图片URL作为参考，不改写任意远程地址，不批量下载、不保存镜像、不提交图片。向模型传图前说明会发送给使用者所选服务。
-4. 不将这些图片用于真人换装或未成年人创作；无法确认合规用途时，仅用CC0标签并提供原站链接。参考图中人物的脸、发型、动作和背景不应当作服装要求。
-5. 保持英文标签原文，按需求添加自有角色词条。`敏感=True`条目默认排除；仅成年使用者明确请求适当成人向素材时才纳入候选。此字段不是年龄或内容检测。
+1. By default, offer 1-3 candidates with their name, ID, original English tags, and source link. Do not randomly mix in real-world clothing.
+2. First tell the user: CharaDB images are for reference only. They must not be used to depict real people or minors, and redistributing, reposting, or reselling the original or edited images is prohibited. The images are not covered by MIT/CC0, and no attribution is required. No additional permission has been obtained for remote display or for sending images to a model, so hotlinking must not be assumed to be automatically allowed.
+3. Only after the user has explicitly chosen an entry and confirmed that the intended use meets the author's terms, read that entry's exact original-site image URL from the CSV (`图片URL`, image URL) as the reference. Do not rewrite it into any other remote address, and do not bulk-download, keep mirrors, or commit images. Before sending an image to a model, tell the user it will be sent to the service they chose.
+4. Do not use these images for dressing real people or for works involving minors. If a compliant use cannot be confirmed, use only the CC0 tags and provide the original-site link. The face, hairstyle, pose, and background of the character in a reference image should not be treated as costume requirements.
+5. Keep the English tags verbatim, and add your own character tags as needed. Entries with `敏感=True` (`敏感` = sensitive) are excluded by default; include them as candidates only when an adult user explicitly requests suitable adult-oriented material. This field is not an age or content detector.
 
-原站：https://charadb-2fi.pages.dev/ 。[官方许可](https://github.com/taki-ttt/charadb/blob/main/LICENSE)。离线仍可检索CSV与复制标签，图片及生成参考需来源在线；不擅自替换为第三方镜像。
+Original site: https://charadb-2fi.pages.dev/ . [Official license](https://github.com/taki-ttt/charadb/blob/main/LICENSE). Offline, you can still search the CSV and copy tags; images and generated references require the source to be online. Do not substitute a third-party mirror on your own.

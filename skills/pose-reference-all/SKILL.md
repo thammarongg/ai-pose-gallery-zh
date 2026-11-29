@@ -1,375 +1,391 @@
 ---
 name: pose-reference-all
-description: 全部 1439 张多角度人体姿势参考图（4 个体系，含成人向），按体系/分类/姿势名/视角检索，作为生图/生视频的姿势参考。
+description: "All 1439 multi-angle human pose reference images (4 sets, including adult content). Look up by set, category, pose name, and camera angle to use as pose references for image/video generation."
 ---
 
-# 姿势参考·全量
+# Pose Reference · Complete Set
 
-人体姿势参考库（全部 4 个体系）：1439 张 900×1200 白模姿势图，覆盖 287 种姿势、5 种视角（正面/斜侧/侧面/俯视/仰视）。图片位于仓库 `img/` 目录，`图片` 列为相对本技能根目录的路径，请保留仓库目录结构使用。
+Human pose reference library (all 4 sets): 1439 white-mannequin pose images at 900×1200, covering 287 poses from 5 camera angles (see the angle legend below). Images live in the repo's `img/` directory, and the `图片` (image path) column holds paths relative to this skill's root, so keep the repo's directory structure intact.
 
-## 何时使用
+## Angle legend
 
-用户需要角色摆出特定动作/姿势、需要多角度动作参考、或描述的姿势难以用文字控制时。
+The `角度` (angle) column uses five Chinese values:
 
-## 用法
+| `角度` value | Meaning |
+|---|---|
+| `正面` | front |
+| `斜侧` | three-quarter |
+| `侧面` | side |
+| `俯视` | high angle |
+| `仰视` | low angle |
 
-1. 从下方「姿势目录」按分类和姿势名找到最贴近用户描述的姿势；拿不准时给用户 2-3 个候选。
-2. 读 `references/catalog.csv`，按 `姿势名称` + `角度` 取 `图片` 列（**相对本技能根目录的路径**，如 `../../img/xxx.png`）；视角优先匹配用户镜头，默认正面。
-3. 把该图作为**姿势/构图参考图**传给生图或生视频模型（ControlNet / 姿势参考 / 参考图），提示词注明「仅参考姿势，不参考服装、发型、画风」。
-4. 同一姿势需要多角度时，同时取该姿势的多个角度；多人互动时为每个角色各取一个姿势。
+In the catalog, `(all 5 angles)` means the pose has all five; otherwise the available angles are listed.
 
-## 注意
+## When to use
 
-- 参考图仅用于姿势骨架，生成内容须遵守所用平台的内容规范。
-- 本技能含成人向姿势（18+），请勿用于生成涉及未成年人或违法内容。
-- 图片著作权归原作者ギア（ai-pose-gallery.pages.dev），中文整理 anhao/ai-pose-gallery-zh；仅供个人创作参考，不得商用。
+When the user needs a character in a specific action or pose, needs multi-angle reference for a movement, or describes a pose that is hard to control with text alone.
 
-## 姿势目录
+## How to use
 
-### 上半身单人 · 可爱系
-- 胸前双手比心（正面/斜侧/侧面/俯视/仰视）
-- 头顶双臂比心（正面/斜侧/侧面/俯视/仰视）
-- 脸侧手指比心（正面/斜侧/侧面/俯视/仰视）
-- 下巴下比双V（正面/斜侧/侧面/俯视/仰视）
-- 辣妹V（手背朝外比V）（正面/斜侧/侧面/俯视/仰视）
-- 握拳贴脸（撒娇）（正面/斜侧/侧面/俯视/仰视）
-- 兔耳手势（正面/斜侧/侧面/俯视/仰视）
-- 招财猫猫爪手势（正面/斜侧/侧面/俯视/仰视）
-- 咆哮手势（嗷呜）（正面/斜侧/侧面/俯视/仰视）
-- 嘘——（食指抵唇）（正面/斜侧/侧面/俯视/仰视）
-- 歪头＋手遮单眼（眨眼风）（正面/斜侧/侧面/俯视/仰视）
-- 飞吻（正面/斜侧/侧面/俯视/仰视）
-- 双掌托腮（花苞手势）（正面/斜侧/侧面/俯视/仰视）
-- 食指戳脸（正面/斜侧/侧面/俯视/仰视）
-- 萌袖风・双手掩口（正面/斜侧/侧面/俯视/仰视）
-- 拜托手势（双手合十）（正面/斜侧/侧面/俯视/仰视）
-- 抱紧自己・害羞姿势（正面/斜侧/侧面/俯视/仰视）
-- 手指取景框（正面/斜侧/侧面/俯视/仰视）
-- 将发丝挽至耳后（正面/斜侧/侧面/俯视/仰视）
-- 双手捧脸（正面/斜侧/侧面/俯视/仰视）
-- 敬礼姿势（正面/斜侧/侧面/俯视/仰视）
-- 手指镜头（正面/斜侧/侧面/俯视/仰视）
-- 打哈欠伸懒腰（单手掩口）（正面/斜侧/侧面/俯视/仰视）
-- 单手比心＋另一手抚胸（正面/斜侧/侧面/俯视/仰视）
-- 从双手指缝间窥视（正面/斜侧/侧面/俯视/仰视）
+1. In the "Pose catalog" below, find the pose closest to the user's description by category and pose name; if unsure, offer the user 2-3 candidates.
+2. Read `references/catalog.csv` and look up the `图片` (image path) column by `姿势名称` (pose name) + `角度` (angle). Paths are **relative to this skill's root**, e.g. `../../img/xxx.png`. Match the angle to the user's camera; default to `正面` (front).
+3. Pass that image to the image or video model as a **pose/composition reference** (ControlNet / pose reference / reference image), and state in the prompt: "Reference the pose only; do not reference clothing, hairstyle, or art style."
+4. When a pose is needed from several angles, fetch several angles of that pose; for multi-character interaction, fetch one pose for each character.
 
-### 上半身单人 · 性感・大胆系
-- 双手捧胸（正面/斜侧/侧面/俯视/仰视）
-- 双手揉胸（正面/斜侧/侧面/俯视/仰视）
-- 手掌遮掩（双手遮蔽）（正面/斜侧/侧面/俯视/仰视）
-- 单手遮掩・一手扶腰（正面/斜侧/侧面/俯视/仰视）
-- 单手揉胸・单手撩发（正面/斜侧/侧面/俯视/仰视）
-- 褪下肩带动作（正面/斜侧/侧面/俯视/仰视）
-- 双手撩发大幅后仰（正面/斜侧/侧面/俯视/仰视）
-- 双手抱头・展露腋下（正面/斜侧/侧面/俯视/仰视）
-- 手指沿胸下缘滑动（正面/斜侧/侧面/俯视/仰视）
-- 手指抵唇＋单手抚胸（正面/斜侧/侧面/俯视/仰视）
-- 指尖遮掩胸前（正面/斜侧/侧面/俯视/仰视）
-- 单手抚胸・单手抚腹（正面/斜侧/侧面/俯视/仰视）
-- 双手后撑・挺胸突出（正面/斜侧/侧面/俯视/仰视）
-- 俯卧单手托胸（正面/斜侧/侧面/俯视/仰视）
-- 四肢着地・挺背后仰仰望（正面/斜侧/侧面/俯视/仰视）
-- 四肢着地・单手抚胸（正面/斜侧/侧面/俯视/仰视）
-- 豹式伸展（正面）（正面/斜侧/侧面/俯视/仰视）
-- 跪立后仰・手触脚跟（正面/斜侧/侧面/俯视/仰视）
-- 跪立・双手抱后脑（正面/斜侧/侧面/俯视/仰视）
-- 手指含于唇边（正面/斜侧/侧面/俯视/仰视）
-- 抓握颈侧后仰（正面/斜侧/侧面/俯视/仰视）
-- 双手向内挤并挺出（正面/斜侧/侧面/俯视/仰视）
-- 侧卧・抱胸（正面/斜侧/侧面/俯视/仰视）
-- 仰卧・双手抚胸（正面/斜侧/侧面/俯视/仰视）
-- 仰卧・双臂上举挺身（正面/斜侧/侧面/俯视/仰视）
-- 前倾・手放大腿内侧（正面/斜侧/侧面/俯视/仰视）
-- 背后解挂钩动作（正面/斜侧/侧面/俯视/仰视）
-- 单手遮掩・另一手托起（正面/斜侧/侧面/俯视/仰视）
-- 手探入胸前沟壑（正面/斜侧/侧面/俯视/仰视）
-- 俯视视角・双手抚胸・上目线（正面/斜侧/侧面/俯视/仰视）
+## Notes
 
-### 上半身单人 · 挤胸・强调事业线系
-- 双手比心贴脸（前倾挤胸）（正面/斜侧/侧面/俯视/仰视）
-- 雏人形式（双手扶膝）（正面/斜侧/侧面/俯视/仰视）
-- 手肘挤胸・扭转腰身（正面/斜侧/侧面/俯视/仰视）
-- 耸肩挤胸（双手下方交叠）（正面/斜侧/侧面/俯视/仰视）
-- 双臂于胸下交叉托起（正面/斜侧/侧面/俯视/仰视）
-- 双手自下托起（正面/斜侧/侧面/俯视/仰视）
-- 胸伏桌面（正面/斜侧/侧面/俯视/仰视）
-- 前臂竖立・从两侧夹紧（正面/斜侧/侧面/俯视/仰视）
-- 单臂托起胸部（正面/斜侧/侧面/俯视/仰视）
-- 俯视构图・双手放锁骨（正面/斜侧/侧面/俯视/仰视）
-- 双手掐腰挺胸（正面/斜侧/侧面/俯视/仰视）
-- 双手从两侧挤胸（正面/斜侧/侧面/俯视/仰视）
-- 双手背后交握・挺胸（正面/斜侧/侧面/俯视/仰视）
-- 跪立・双手前撑・身体前压（正面/斜侧/侧面/俯视/仰视）
-- 单肘撑膝托腮（正面/斜侧/侧面/俯视/仰视）
-- 双臂抱胸（正面/斜侧/侧面/俯视/仰视）
-- 单手挤胸・单手抚发（正面/斜侧/侧面/俯视/仰视）
-- 单肩下沉・身体前倾（正面/斜侧/侧面/俯视/仰视）
-- 俯卧肘撑挤胸（正面/斜侧/侧面/俯视/仰视）
-- 后仰・双臂夹紧（正面/斜侧/侧面/俯视/仰视）
-- 单臂绕腰・一手抚颈（正面/斜侧/侧面/俯视/仰视）
-- 双手置上胸向内挤（正面/斜侧/侧面/俯视/仰视）
-- 手背托腮前倾（正面/斜侧/侧面/俯视/仰视）
-- 四肢着地俯视（胸口视角）（正面/斜侧/侧面/俯视/仰视）
-- 双臂环抱托胸（正面/斜侧/侧面/俯视/仰视）
+- Reference images are for the pose skeleton only; generated content must comply with the content policy of the platform used.
+- This skill contains adult (18+) poses; do not use it to generate content involving minors or illegal content.
+- Image copyright belongs to the original author ギア (ai-pose-gallery.pages.dev); Chinese curation by anhao/ai-pose-gallery-zh. For personal creative reference only; commercial use is not permitted.
 
-### 全身单人・性感系 · 坐姿
-- 侧坐・单手支撑・身体柔弯（正面/斜侧/侧面/俯视/仰视）
-- 正坐・挺胸后仰（正面/斜侧/侧面/俯视/仰视）
-- M字开腿（坐位・双手后撑）（正面/斜侧/侧面/俯视）
-- M字开腿（坐位・双手扶膝）（正面/斜侧/侧面/俯视/仰视）
-- 大幅V字开腿・双手后撑（正面/斜侧/侧面/俯视/仰视）
-- 坐姿・单腿高抬・手握脚踝（正面/斜侧/侧面/俯视/仰视）
-- M字开腿（双肘支撑后仰）（正面/斜侧/侧面/俯视/仰视）
-- 伸腿・侧肘支撑坐（正面/斜侧/侧面/俯视/仰视）
-- 坐姿・抱腿打开（正面/斜侧/侧面/俯视/仰视）
-- 抱单膝坐・背部后仰（正面/斜侧/侧面/俯视/仰视）
-- 侧坐・撩发（正面/斜侧/侧面/俯视/仰视）
-- 鸭子坐・双手前撑挤胸（正面/斜侧/侧面/俯视/仰视）
-- 单膝立起・双手后撑（正面/斜侧/侧面/俯视/仰视）
-- 坐姿・单腿大幅外开（单M字）（正面/斜侧/侧面/俯视/仰视）
-- 抱膝坐・双膝微开（正面/斜侧/侧面/俯视/仰视）
+## Pose catalog
 
-### 全身单人・性感系 · 特殊
-- 桥式高抬胯・双膝打开（正面/斜侧/侧面/俯视/仰视）
-- 团身仰翻（侧面・抱大腿）（正面/斜侧/侧面/俯视/仰视）
-- 团身仰翻（侧面・双腿伸向头前）（正面/斜侧/侧面/俯视/仰视）
-- 团身仰翻（侧面・双膝落于头侧地面）（正面/斜侧/侧面/俯视/仰视）
-- 蹲姿开腿（混混蹲）（正面/斜侧/侧面/俯视/仰视）
-- 踮脚蹲姿开腿・双手触地（正面/斜侧/侧面/俯视/仰视）
-- 桥式（四肢支撑）（正面/斜侧/侧面/俯视/仰视）
-- 站立劈叉（前屈单腿高抬后举）（正面/斜侧/侧面/俯视/仰视）
-- 前后劈叉・上体后仰（正面/斜侧/侧面/俯视/仰视）
-- 左右开腿（全开横叉）・上体抬起（正面/斜侧/侧面/俯视/仰视）
-- 肩倒立・双腿V字打开（正面/斜侧/侧面/俯视/仰视）
-- 跪立・向后仰・双手触地（正面/斜侧/侧面/俯视/仰视）
-- 蹲姿开腿・双手抱头后（正面/斜侧/侧面/俯视/仰视）
-- 单腿桥式（抬胯・单腿朝天）（正面/斜侧/侧面/俯视/仰视）
-- 反向四肢着地（桌面式）・向上顶胯（正面/斜侧/侧面/俯视/仰视）
+Each heading is `体系` (set) · `分类` (category), matching those two CSV columns. Each entry is the exact `姿势名称` (pose name) value, followed by an English gloss and the available angles.
 
-### 全身单人・性感系 · 站姿
-- S形站姿・胯部侧顶（正面/斜侧/侧面/俯视/仰视）
-- 背部后仰・双手撩发（正面/斜侧/侧面/俯视/仰视）
-- 顶胯回眸（正面/斜侧/侧面/俯视/仰视）
-- 前倾・手扶膝（正面/斜侧/侧面/俯视/仰视）
-- 站立・抱单膝至胸・背部后仰（正面/斜侧/侧面/俯视/仰视）
-- 手扶墙顶胯（站立后入待位）（正面/斜侧/侧面/俯视/仰视）
-- 背向回望・强调臀部（正面/斜侧/侧面/俯视/仰视）
-- 站立・单腿抬至肩高握踝（I字）（正面/斜侧/侧面/俯视/仰视）
-- 似沐浴中撩发（正面/斜侧/侧面/俯视/仰视）
-- 站立挤胸（正面/斜侧/侧面/俯视/仰视）
-- 双臂上举伸展・扭转腰身（正面/斜侧/侧面/俯视/仰视）
-- 站立V字（单腿侧高抬）（正面/斜侧/侧面/俯视/仰视）
-- 双手背后・挺胸（正面/斜侧/侧面/俯视/仰视）
-- 站立前屈翘臀・双手触地（正面/斜侧/侧面/俯视/仰视）
-- 双手扶腰・单膝内收后仰（正面/斜侧/侧面/俯视/仰视）
+### 上半身单人 · 可爱系 (upper body, single · cute)
+- 胸前双手比心 — heart hands at chest (all 5 angles)
+- 头顶双臂比心 — arms forming a heart over head (all 5 angles)
+- 脸侧手指比心 — finger heart beside face (all 5 angles)
+- 下巴下比双V — double V under chin (all 5 angles)
+- 辣妹V（手背朝外比V） — gyaru V (V sign with back of hand out) (all 5 angles)
+- 握拳贴脸（撒娇） — fists against cheeks (acting cute) (all 5 angles)
+- 兔耳手势 — bunny-ears hand gesture (all 5 angles)
+- 招财猫猫爪手势 — beckoning-cat paw gesture (all 5 angles)
+- 咆哮手势（嗷呜） — roar gesture (rawr) (all 5 angles)
+- 嘘——（食指抵唇） — shush (index finger to lips) (all 5 angles)
+- 歪头＋手遮单眼（眨眼风） — head tilt + hand over one eye (wink style) (all 5 angles)
+- 飞吻 — blowing a kiss (all 5 angles)
+- 双掌托腮（花苞手势） — chin on both palms (flower-bud pose) (all 5 angles)
+- 食指戳脸 — index finger poking cheek (all 5 angles)
+- 萌袖风・双手掩口 — sweater-paws style, hands over mouth (all 5 angles)
+- 拜托手势（双手合十） — pleading gesture (palms pressed together) (all 5 angles)
+- 抱紧自己・害羞姿势 — hugging self, shy pose (all 5 angles)
+- 手指取景框 — finger frame (all 5 angles)
+- 将发丝挽至耳后 — tucking hair behind ear (all 5 angles)
+- 双手捧脸 — both hands cupping face (all 5 angles)
+- 敬礼姿势 — salute (all 5 angles)
+- 手指镜头 — pointing at the camera (all 5 angles)
+- 打哈欠伸懒腰（单手掩口） — yawning and stretching (one hand over mouth) (all 5 angles)
+- 单手比心＋另一手抚胸 — one-hand heart + other hand on chest (all 5 angles)
+- 从双手指缝间窥视 — peeking through fingers (all 5 angles)
 
-### 全身单人・性感系 · 趴卧
-- 侧卧・强调腰线・单腿弯曲（正面/斜侧/侧面/俯视/仰视）
-- 俯卧托腮・双腿上抬（正面/斜侧/侧面/俯视/仰视）
-- 俯卧撑起上身大幅后仰（正面/斜侧/侧面/俯视/仰视）
-- 仰卧・抬背・单腿高抬（正面/斜侧/侧面/俯视/仰视）
-- 仰卧・双膝并拢侧倒（正面/斜侧/侧面/俯视/仰视）
-- 俯卧肘撑・双腿伸直微开（正面/斜侧/侧面/俯视/仰视）
-- 侧卧・手臂过头・描S形曲线（正面/斜侧/侧面/俯视/仰视）
-- 床上侧卧邀约姿势（正面/斜侧/侧面/俯视/仰视）
-- 俯卧翘臀（正面/斜侧/侧面/俯视/仰视）
-- 仰卧V字开腿（双腿抬起）（正面/斜侧/侧面/俯视/仰视）
-- 仰卧・挺背后仰・双臂过头（正面/斜侧/侧面/俯视/仰视）
-- 俯卧回望・单膝侧屈（正面/斜侧/侧面/俯视/仰视）
-- 侧卧・上腿高抬握踝（正面/斜侧/侧面/俯视/仰视）
-- 仰卧・双膝立起・单臂过头（正面/斜侧/侧面/俯视/仰视）
-- 俯卧蛙腿（双膝外展）（正面/斜侧/侧面/俯视/仰视）
-- 背向侧卧・臀部线条（正面/斜侧/侧面/俯视/仰视）
-- 仰卧・双膝抱至胸前（正面/斜侧/侧面/俯视/仰视）
-- 俯卧托腮・单腿上抬（正面/斜侧/侧面/俯视/仰视）
-- 仰卧・单膝外展打开（正面/斜侧/侧面/俯视/仰视）
-- 肘撑起上身・单膝立起（正面/斜侧/侧面/俯视/仰视）
+### 上半身单人 · 性感・大胆系 (upper body, single · sexy · bold)
+- 双手捧胸 — both hands cupping breasts (all 5 angles)
+- 双手揉胸 — both hands fondling breasts (all 5 angles)
+- 手掌遮掩（双手遮蔽） — palms covering (covered with both hands) (all 5 angles)
+- 单手遮掩・一手扶腰 — one hand covering, other hand on hip (all 5 angles)
+- 单手揉胸・单手撩发 — one hand fondling breast, other hand lifting hair (all 5 angles)
+- 褪下肩带动作 — slipping off a shoulder strap (all 5 angles)
+- 双手撩发大幅后仰 — both hands lifting hair, deep lean back (all 5 angles)
+- 双手抱头・展露腋下 — hands behind head, armpits exposed (all 5 angles)
+- 手指沿胸下缘滑动 — fingers tracing the underside of the breasts (all 5 angles)
+- 手指抵唇＋单手抚胸 — finger to lips + one hand on chest (all 5 angles)
+- 指尖遮掩胸前 — fingertips covering chest (all 5 angles)
+- 单手抚胸・单手抚腹 — one hand on chest, other hand on belly (all 5 angles)
+- 双手后撑・挺胸突出 — hands propped behind, chest thrust out (all 5 angles)
+- 俯卧单手托胸 — lying face down, one hand supporting breast (all 5 angles)
+- 四肢着地・挺背后仰仰望 — on all fours, back arched, leaning back and looking up (all 5 angles)
+- 四肢着地・单手抚胸 — on all fours, one hand on chest (all 5 angles)
+- 豹式伸展（正面） — panther stretch (front) (all 5 angles)
+- 跪立后仰・手触脚跟 — kneeling backbend, hands touching heels (all 5 angles)
+- 跪立・双手抱后脑 — kneeling upright, hands behind head (all 5 angles)
+- 手指含于唇边 — finger held at the lips (all 5 angles)
+- 抓握颈侧后仰 — gripping side of neck, leaning back (all 5 angles)
+- 双手向内挤并挺出 — both hands squeezing inward, chest pushed out (all 5 angles)
+- 侧卧・抱胸 — lying on side, arms around chest (all 5 angles)
+- 仰卧・双手抚胸 — lying on back, both hands on chest (all 5 angles)
+- 仰卧・双臂上举挺身 — lying on back, arms raised, body arched (all 5 angles)
+- 前倾・手放大腿内侧 — leaning forward, hands on inner thighs (all 5 angles)
+- 背后解挂钩动作 — unhooking behind the back (all 5 angles)
+- 单手遮掩・另一手托起 — one hand covering, other hand lifting (all 5 angles)
+- 手探入胸前沟壑 — hand slipped into cleavage (all 5 angles)
+- 俯视视角・双手抚胸・上目线 — high-angle view, hands on chest, upward gaze (all 5 angles)
 
-### 全身单人・性感系 · 跪立・四肢着地
-- 跪立・上体后仰・双手抱后脑（正面/斜侧/侧面/俯视/仰视）
-- 四肢着地・挺背目视前方（正面/斜侧/侧面/俯视/仰视）
-- 双膝大幅外开的跪立・压胯下沉（正面/斜侧/侧面/俯视/仰视）
-- 正坐・撩发（正面/斜侧/侧面/俯视/仰视）
-- 单膝跪・手放大腿（正面/斜侧/侧面/俯视/仰视）
-- 骑乘风・开膝双手前撑・沉胯（正面/斜侧/侧面/俯视/仰视）
-- 骑乘风・开膝沉胯・撩发（正面/斜侧/侧面/俯视/仰视）
-- 跪立大幅后仰・双手握脚跟（正面/斜侧/侧面/俯视/仰视）
-- 跪立・扭腰・单臂上举（正面/斜侧/侧面/俯视/仰视）
-- 猫式（胸贴地翘臀・侧面）（正面/斜侧/侧面/俯视/仰视）
-- 四肢着地・单腿后高抬（正面/斜侧/侧面/俯视/仰视）
-- 开膝正坐・双手前撑（撒娇请求式）（正面/斜侧/侧面/俯视/仰视）
-- 跪立・向前顶胯（正面/斜侧/侧面/俯视/仰视）
-- 跪立・侧向支撑・身体柔弯（正面/斜侧/侧面/俯视/仰视）
-- 跪立・单手伸向脚跟・挺身后仰（正面/斜侧/侧面/俯视/仰视）
+### 上半身单人 · 挤胸・强调事业线系 (upper body, single · chest squeeze · cleavage emphasis)
+- 双手比心贴脸（前倾挤胸） — heart hands against face (leaning forward, chest squeezed) (all 5 angles)
+- 雏人形式（双手扶膝） — hina-doll style (hands on knees) (all 5 angles)
+- 手肘挤胸・扭转腰身 — elbows squeezing chest, waist twisted (all 5 angles)
+- 耸肩挤胸（双手下方交叠） — shoulders raised, chest squeezed (hands overlapped below) (all 5 angles)
+- 双臂于胸下交叉托起 — arms crossed under chest, lifting (all 5 angles)
+- 双手自下托起 — both hands lifting from below (all 5 angles)
+- 胸伏桌面 — chest resting on a table (all 5 angles)
+- 前臂竖立・从两侧夹紧 — forearms upright, pressing in from both sides (all 5 angles)
+- 单臂托起胸部 — one arm lifting chest (all 5 angles)
+- 俯视构图・双手放锁骨 — high-angle composition, hands on collarbones (all 5 angles)
+- 双手掐腰挺胸 — hands on waist, chest out (all 5 angles)
+- 双手从两侧挤胸 — both hands squeezing chest from the sides (all 5 angles)
+- 双手背后交握・挺胸 — hands clasped behind back, chest out (all 5 angles)
+- 跪立・双手前撑・身体前压 — kneeling upright, hands propped in front, body pressed forward (all 5 angles)
+- 单肘撑膝托腮 — one elbow on knee, chin in hand (all 5 angles)
+- 双臂抱胸 — arms folded across chest (all 5 angles)
+- 单手挤胸・单手抚发 — one hand squeezing chest, other hand in hair (all 5 angles)
+- 单肩下沉・身体前倾 — one shoulder dropped, leaning forward (all 5 angles)
+- 俯卧肘撑挤胸 — lying face down on elbows, chest squeezed (all 5 angles)
+- 后仰・双臂夹紧 — leaning back, arms pressed in (all 5 angles)
+- 单臂绕腰・一手抚颈 — one arm around waist, other hand on neck (all 5 angles)
+- 双手置上胸向内挤 — hands on upper chest, pressing inward (all 5 angles)
+- 手背托腮前倾 — chin on back of hand, leaning forward (all 5 angles)
+- 四肢着地俯视（胸口视角） — on all fours, high angle (chest view) (all 5 angles)
+- 双臂环抱托胸 — arms wrapped around, lifting chest (all 5 angles)
 
-### 全身单人・标准系 · 侧坐・女孩坐
-- 女孩坐・双手扶腿（正面/斜侧/侧面/俯视/仰视）
-- 女孩坐・双手前撑（正面/斜侧/侧面/俯视/仰视）
-- 女孩坐・双手抱头后（正面/斜侧/侧面/俯视/仰视）
-- 女孩坐・双手后撑（正面/斜侧/侧面/俯视/仰视）
-- 侧坐・双腿斜向右侧（正面/斜侧/侧面/俯视/仰视）
-- 侧坐・手扶脸颊（正面/斜侧/侧面/俯视/仰视）
-- 侧坐・单臂上伸（正面/斜侧/侧面/俯视/仰视）
-- 女孩坐・手抚颈侧（正面/斜侧/侧面/俯视/仰视）
+### 全身单人・性感系 · 坐姿 (full body, single, sexy · sitting)
+- 侧坐・单手支撑・身体柔弯 — side sit, propped on one hand, body softly curved (all 5 angles)
+- 正坐・挺胸后仰 — seiza (formal kneeling sit), chest out, leaning back (all 5 angles)
+- M字开腿（坐位・双手后撑） — M-shaped open legs (seated, hands propped behind) (front, three-quarter, side, high angle)
+- M字开腿（坐位・双手扶膝） — M-shaped open legs (seated, hands on knees) (all 5 angles)
+- 大幅V字开腿・双手后撑 — wide V-shaped open legs, hands propped behind (all 5 angles)
+- 坐姿・单腿高抬・手握脚踝 — seated, one leg raised high, holding ankle (all 5 angles)
+- M字开腿（双肘支撑后仰） — M-shaped open legs (reclined on both elbows) (all 5 angles)
+- 伸腿・侧肘支撑坐 — legs extended, sitting propped on one elbow (all 5 angles)
+- 坐姿・抱腿打开 — seated, holding legs open (all 5 angles)
+- 抱单膝坐・背部后仰 — sitting hugging one knee, back arched (all 5 angles)
+- 侧坐・撩发 — side sit, lifting hair (all 5 angles)
+- 鸭子坐・双手前撑挤胸 — duck sit (W-sit), hands propped in front, chest squeezed (all 5 angles)
+- 单膝立起・双手后撑 — one knee up, hands propped behind (all 5 angles)
+- 坐姿・单腿大幅外开（单M字） — seated, one leg opened wide (half M) (all 5 angles)
+- 抱膝坐・双膝微开 — sitting hugging knees, knees slightly apart (all 5 angles)
 
-### 全身单人・标准系 · 前倾
-- 前倾・手扶膝（正面/斜侧/侧面/俯视/仰视）
-- 前倾・手触小腿（正面/斜侧/侧面/俯视/仰视）
-- 前倾・单手扶腰・仰望（正面/斜侧/侧面/俯视/仰视）
-- 前倾・手扶大腿・臀部后坐（正面/斜侧/侧面/俯视/仰视）
-- 前倾・双臂自然下垂（正面/斜侧/侧面/俯视/仰视）
-- 前倾・单腿后抬（正面/斜侧/侧面/俯视/仰视）
+### 全身单人・性感系 · 特殊 (full body, single, sexy · special)
+- 桥式高抬胯・双膝打开 — bridge, hips raised high, knees apart (all 5 angles)
+- 团身仰翻（侧面・抱大腿） — tucked backward roll (side, holding thighs) (all 5 angles)
+- 团身仰翻（侧面・双腿伸向头前） — tucked backward roll (side, legs extended past the head) (all 5 angles)
+- 团身仰翻（侧面・双膝落于头侧地面） — tucked backward roll (side, knees on the floor beside the head) (all 5 angles)
+- 蹲姿开腿（混混蹲） — open-leg squat (delinquent squat) (all 5 angles)
+- 踮脚蹲姿开腿・双手触地 — tiptoe open-leg squat, both hands touching the floor (all 5 angles)
+- 桥式（四肢支撑） — bridge (supported on hands and feet) (all 5 angles)
+- 站立劈叉（前屈单腿高抬后举） — standing split (bent forward, one leg raised high behind) (all 5 angles)
+- 前后劈叉・上体后仰 — front split, upper body leaning back (all 5 angles)
+- 左右开腿（全开横叉）・上体抬起 — side split (full straddle), upper body raised (all 5 angles)
+- 肩倒立・双腿V字打开 — shoulder stand, legs open in a V (all 5 angles)
+- 跪立・向后仰・双手触地 — kneeling upright, leaning back, both hands touching the floor (all 5 angles)
+- 蹲姿开腿・双手抱头后 — open-leg squat, hands behind head (all 5 angles)
+- 单腿桥式（抬胯・单腿朝天） — single-leg bridge (hips raised, one leg pointing up) (all 5 angles)
+- 反向四肢着地（桌面式）・向上顶胯 — reverse all fours (tabletop), hips thrust up (all 5 angles)
 
-### 全身单人・标准系 · 后仰・挺背
-- 后仰・站姿挺背（正面/斜侧/侧面/俯视/仰视）
-- 跪立・双手后撑后仰（正面/斜侧/侧面/俯视/仰视）
-- 后仰・双臂上举挺身（正面/斜侧/侧面/俯视/仰视）
+### 全身单人・性感系 · 站姿 (full body, single, sexy · standing)
+- S形站姿・胯部侧顶 — S-curve stance, hip pushed to the side (all 5 angles)
+- 背部后仰・双手撩发 — back arched, both hands lifting hair (all 5 angles)
+- 顶胯回眸 — hip pushed out, glancing back (all 5 angles)
+- 前倾・手扶膝 — leaning forward, hands on knees (all 5 angles)
+- 站立・抱单膝至胸・背部后仰 — standing, one knee hugged to chest, back arched (all 5 angles)
+- 手扶墙顶胯（站立后入待位） — hands on wall, hips pushed back (standing rear-entry ready position) (all 5 angles)
+- 背向回望・强调臀部 — facing away, looking back, buttocks emphasized (all 5 angles)
+- 站立・单腿抬至肩高握踝（I字） — standing, one leg raised to shoulder height, holding ankle (I balance) (all 5 angles)
+- 似沐浴中撩发 — lifting hair as if in the shower (all 5 angles)
+- 站立挤胸 — standing, chest squeezed (all 5 angles)
+- 双臂上举伸展・扭转腰身 — arms raised in a stretch, waist twisted (all 5 angles)
+- 站立V字（单腿侧高抬） — standing V (one leg raised high to the side) (all 5 angles)
+- 双手背后・挺胸 — hands behind back, chest out (all 5 angles)
+- 站立前屈翘臀・双手触地 — standing forward bend, hips raised, both hands touching the floor (all 5 angles)
+- 双手扶腰・单膝内收后仰 — hands on hips, one knee turned in, leaning back (all 5 angles)
 
-### 全身单人・标准系 · 坐姿
-- 后仰坐・单膝立起（正面/斜侧/侧面/俯视/仰视）
-- 单手支撑・双腿斜向前伸（正面/斜侧/侧面/俯视/仰视）
-- 双手后撑挺胸（正面/斜侧/侧面/俯视/仰视）
-- 三角坐・双膝左倾（正面/斜侧/侧面/俯视/仰视）
-- 单膝立起・手抚发（正面/斜侧/侧面/俯视/仰视）
-- 双腿斜伸・手扶腰（正面/斜侧/侧面/俯视/仰视）
-- 双肘支撑斜倚坐（正面/斜侧/侧面/俯视/仰视）
-- 单膝立起・双手抱头后（正面/斜侧/侧面/俯视/仰视）
-- 向右倾・肘部支撑（正面/斜侧/侧面/俯视/仰视）
-- 手抚脚踝（正面/斜侧/侧面/俯视/仰视）
-- 双手抱头・挺胸后仰（正面/斜侧/侧面/俯视/仰视）
-- 单膝立起・托腮（正面/斜侧/侧面/俯视/仰视）
-- 双腿悬空后倚（正面/斜侧/侧面/俯视/仰视）
-- 握脚踝・单膝立起（正面/斜侧/侧面/俯视/仰视）
+### 全身单人・性感系 · 趴卧 (full body, single, sexy · lying)
+- 侧卧・强调腰线・单腿弯曲 — lying on side, waistline emphasized, one leg bent (all 5 angles)
+- 俯卧托腮・双腿上抬 — lying face down, chin in hands, legs raised (all 5 angles)
+- 俯卧撑起上身大幅后仰 — lying face down, upper body pushed up in a deep backbend (all 5 angles)
+- 仰卧・抬背・单腿高抬 — lying on back, back lifted, one leg raised high (all 5 angles)
+- 仰卧・双膝并拢侧倒 — lying on back, knees together and tipped to one side (all 5 angles)
+- 俯卧肘撑・双腿伸直微开 — lying face down on elbows, legs straight and slightly apart (all 5 angles)
+- 侧卧・手臂过头・描S形曲线 — lying on side, arm overhead, body in an S-curve (all 5 angles)
+- 床上侧卧邀约姿势 — lying on side on a bed, inviting pose (all 5 angles)
+- 俯卧翘臀 — lying face down, hips raised (all 5 angles)
+- 仰卧V字开腿（双腿抬起） — lying on back, legs open in a V (legs raised) (all 5 angles)
+- 仰卧・挺背后仰・双臂过头 — lying on back, back arched, arms overhead (all 5 angles)
+- 俯卧回望・单膝侧屈 — lying face down, looking back, one knee bent to the side (all 5 angles)
+- 侧卧・上腿高抬握踝 — lying on side, upper leg raised high, holding ankle (all 5 angles)
+- 仰卧・双膝立起・单臂过头 — lying on back, both knees up, one arm overhead (all 5 angles)
+- 俯卧蛙腿（双膝外展） — lying face down, frog legs (knees turned out) (all 5 angles)
+- 背向侧卧・臀部线条 — lying on side facing away, hip line (all 5 angles)
+- 仰卧・双膝抱至胸前 — lying on back, knees hugged to chest (all 5 angles)
+- 俯卧托腮・单腿上抬 — lying face down, chin in hands, one leg raised (all 5 angles)
+- 仰卧・单膝外展打开 — lying on back, one knee turned out and open (all 5 angles)
+- 肘撑起上身・单膝立起 — upper body propped on elbows, one knee up (all 5 angles)
 
-### 全身单人・标准系 · 扭身
-- 扭身・站姿展臂（正面/斜侧/侧面/俯视/仰视）
-- 扭身・跪立回望（正面/斜侧/侧面/俯视/仰视）
-- 扭身・坐姿上体扭转（正面/斜侧/侧面/俯视/仰视）
+### 全身单人・性感系 · 跪立・四肢着地 (full body, single, sexy · kneeling · on all fours)
+- 跪立・上体后仰・双手抱后脑 — kneeling upright, upper body leaning back, hands behind head (all 5 angles)
+- 四肢着地・挺背目视前方 — on all fours, back arched, looking ahead (all 5 angles)
+- 双膝大幅外开的跪立・压胯下沉 — kneeling with knees wide apart, hips sunk low (all 5 angles)
+- 正坐・撩发 — seiza, lifting hair (all 5 angles)
+- 单膝跪・手放大腿 — kneeling on one knee, hand on thigh (all 5 angles)
+- 骑乘风・开膝双手前撑・沉胯 — riding style, knees apart, hands propped in front, hips lowered (all 5 angles)
+- 骑乘风・开膝沉胯・撩发 — riding style, knees apart, hips lowered, lifting hair (all 5 angles)
+- 跪立大幅后仰・双手握脚跟 — kneeling deep backbend, hands gripping heels (all 5 angles)
+- 跪立・扭腰・单臂上举 — kneeling upright, waist twisted, one arm raised (all 5 angles)
+- 猫式（胸贴地翘臀・侧面） — cat pose (chest to floor, hips raised, side) (all 5 angles)
+- 四肢着地・单腿后高抬 — on all fours, one leg raised high behind (all 5 angles)
+- 开膝正坐・双手前撑（撒娇请求式） — open-knee seiza, hands propped in front (cute pleading style) (all 5 angles)
+- 跪立・向前顶胯 — kneeling upright, hips thrust forward (all 5 angles)
+- 跪立・侧向支撑・身体柔弯 — kneeling, propped to the side, body softly curved (all 5 angles)
+- 跪立・单手伸向脚跟・挺身后仰 — kneeling, one hand reaching for heel, body arched back (all 5 angles)
 
-### 全身单人・标准系 · 站姿
-- 站立・对立式平衡・手扶腰（正面/斜侧/侧面/俯视/仰视）
-- 站立・双手撩发（正面/斜侧/侧面/俯视/仰视）
-- 站立・回眸顾盼（正面/斜侧/侧面/俯视/仰视）
-- 站立・双手扶腰（正面/斜侧/侧面/俯视/仰视）
-- 站立・双臂上举伸展（正面/斜侧/侧面/俯视/仰视）
-- 站立・单手抚后脑（正面/斜侧/侧面/俯视/仰视）
-- 站立・一手抚颈一手扶腿（正面/斜侧/侧面/俯视/仰视）
-- 站立・双臂后展挺胸（正面/斜侧/侧面/俯视/仰视）
-- 站立・单腿后抬（正面/斜侧/侧面/俯视/仰视）
-- 站立・分腿双手扶腰（正面/斜侧/侧面/俯视/仰视）
-- 站立・单臂上举顶胯（正面/斜侧/侧面/俯视/仰视）
-- 站立・双手抚后颈（正面/斜侧/侧面/俯视/仰视）
-- 站立・发丝飘扬（正面/斜侧/侧面/俯视/仰视）
-- 站立・踮脚双臂V字（正面/斜侧/侧面/俯视/仰视）
+### 全身单人・标准系 · 侧坐・女孩坐 (full body, single, standard · side sit · W-sit)
+- 女孩坐・双手扶腿 — W-sit, hands on legs (all 5 angles)
+- 女孩坐・双手前撑 — W-sit, hands propped in front (all 5 angles)
+- 女孩坐・双手抱头后 — W-sit, hands behind head (all 5 angles)
+- 女孩坐・双手后撑 — W-sit, hands propped behind (all 5 angles)
+- 侧坐・双腿斜向右侧 — side sit, legs angled to the right (all 5 angles)
+- 侧坐・手扶脸颊 — side sit, hand on cheek (all 5 angles)
+- 侧坐・单臂上伸 — side sit, one arm reaching up (all 5 angles)
+- 女孩坐・手抚颈侧 — W-sit, hand on side of neck (all 5 angles)
 
-### 全身单人・标准系 · 趴卧
-- 仰卧・双臂过头（正面/斜侧/侧面/俯视/仰视）
-- 侧卧・托腮（正面/斜侧/侧面/俯视/仰视）
-- 俯卧・抬腿（正面/斜侧/侧面/俯视/仰视）
-- 仰卧・单膝立起（正面/斜侧/侧面/俯视/仰视）
-- 侧卧・腰线曲线（正面/斜侧/侧面/俯视/仰视）
-- 仰卧・双腿竖直向上（正面/斜侧/侧面/俯视/仰视）
-- 侧卧・单臂过头（正面/斜侧/侧面/俯视/仰视）
-- 俯卧・以臂枕头（正面/斜侧/侧面/俯视/仰视）
-- 仰卧・胸口上挺（正面/斜侧/侧面/俯视/仰视）
+### 全身单人・标准系 · 前倾 (full body, single, standard · leaning forward)
+- 前倾・手扶膝 — leaning forward, hands on knees (all 5 angles)
+- 前倾・手触小腿 — leaning forward, hands touching shins (all 5 angles)
+- 前倾・单手扶腰・仰望 — leaning forward, one hand on hip, looking up (all 5 angles)
+- 前倾・手扶大腿・臀部后坐 — leaning forward, hands on thighs, hips pushed back (all 5 angles)
+- 前倾・双臂自然下垂 — leaning forward, arms hanging naturally (all 5 angles)
+- 前倾・单腿后抬 — leaning forward, one leg raised behind (all 5 angles)
 
-### 全身单人・标准系 · 跪立
-- 跪立・双手扶腿（正面/斜侧/侧面/俯视/仰视）
-- 跪立・双手抱头后（正面/斜侧/侧面/俯视/仰视）
-- 单膝跪・手扶膝（正面/斜侧/侧面/俯视/仰视）
-- 跪立・上体后仰（正面/斜侧/侧面/俯视/仰视）
-- 跪立・双臂上举（正面/斜侧/侧面/俯视/仰视）
-- 跪立・一手撩发一手扶腰（正面/斜侧/侧面/俯视/仰视）
-- 单膝跪・仰望（正面/斜侧/侧面/俯视/仰视）
-- 跪立・侧倾・手触地（正面/斜侧/侧面/俯视/仰视）
-- 跪立・双手扶腰后仰（正面/斜侧/侧面/俯视/仰视）
-- 跪立・摆胯・单臂上举（正面/斜侧/侧面/俯视/仰视）
+### 全身单人・标准系 · 后仰・挺背 (full body, single, standard · leaning back · arched back)
+- 后仰・站姿挺背 — leaning back, standing with arched back (all 5 angles)
+- 跪立・双手后撑后仰 — kneeling upright, hands propped behind, leaning back (all 5 angles)
+- 后仰・双臂上举挺身 — leaning back, arms raised, body arched (all 5 angles)
 
-### 全身单人・标准系 · 蹲姿
-- 蹲姿・手扶膝（正面/斜侧/侧面/俯视/仰视）
-- 蹲姿・单手触地（正面/斜侧/侧面/俯视/仰视）
-- 蹲姿・托腮（正面/斜侧/侧面/俯视/仰视）
-- 蹲姿・手抚发（正面/斜侧/侧面/俯视/仰视）
-- 蹲姿・踮脚双手触地（正面/斜侧/侧面/俯视/仰视）
-- 蹲姿・回头（正面/斜侧/侧面/俯视/仰视）
+### 全身单人・标准系 · 坐姿 (full body, single, standard · sitting)
+- 后仰坐・单膝立起 — reclined sit, one knee up (all 5 angles)
+- 单手支撑・双腿斜向前伸 — propped on one hand, legs extended diagonally forward (all 5 angles)
+- 双手后撑挺胸 — hands propped behind, chest out (all 5 angles)
+- 三角坐・双膝左倾 — knees-up sit, knees tilted left (all 5 angles)
+- 单膝立起・手抚发 — one knee up, hand in hair (all 5 angles)
+- 双腿斜伸・手扶腰 — legs extended to the side, hand on hip (all 5 angles)
+- 双肘支撑斜倚坐 — reclined sit, propped on both elbows (all 5 angles)
+- 单膝立起・双手抱头后 — one knee up, hands behind head (all 5 angles)
+- 向右倾・肘部支撑 — leaning right, propped on elbow (all 5 angles)
+- 手抚脚踝 — hand on ankle (all 5 angles)
+- 双手抱头・挺胸后仰 — hands behind head, chest out, leaning back (all 5 angles)
+- 单膝立起・托腮 — one knee up, chin in hand (all 5 angles)
+- 双腿悬空后倚 — leaning back, legs raised off the floor (all 5 angles)
+- 握脚踝・单膝立起 — holding ankle, one knee up (all 5 angles)
 
-### 双人缠绵 · 侧卧位
-- 侧身・单腿搭肩（正面/斜侧/侧面/俯视/仰视）
-- 双腿交叉・单腿搭肩（正面/斜侧/侧面/俯视/仰视）
-- 肘撑・从旁俯视（正面/斜侧/侧面/俯视/仰视）
+### 全身单人・标准系 · 扭身 (full body, single, standard · twisting)
+- 扭身・站姿展臂 — twist, standing with arms spread (all 5 angles)
+- 扭身・跪立回望 — twist, kneeling upright, looking back (all 5 angles)
+- 扭身・坐姿上体扭转 — twist, seated with upper body turned (all 5 angles)
 
-### 双人缠绵 · 后入位
-- 手扶膝前倾站立（正面/斜侧/侧面/俯视/仰视）
-- 前方四肢着地・后方跪立（正面/斜侧/侧面/俯视/仰视）
-- 手撑地面・双腿被抱（正面/斜侧/侧面/俯视/仰视）
-- 胸贴地・抬胯（正面/斜侧/侧面/俯视/仰视）
-- 深度前屈・双手触地（正面/斜侧/侧面/俯视/仰视）
-- 俯卧抬起单腿（正面/斜侧/侧面/俯视/仰视）
-- 前倾弯腰・自后方扶腰（正面/斜侧/侧面/俯视/仰视）
+### 全身单人・标准系 · 站姿 (full body, single, standard · standing)
+- 站立・对立式平衡・手扶腰 — standing, contrapposto, hand on hip (all 5 angles)
+- 站立・双手撩发 — standing, both hands lifting hair (all 5 angles)
+- 站立・回眸顾盼 — standing, glancing back over shoulder (all 5 angles)
+- 站立・双手扶腰 — standing, hands on hips (all 5 angles)
+- 站立・双臂上举伸展 — standing, arms raised in a stretch (all 5 angles)
+- 站立・单手抚后脑 — standing, one hand on back of head (all 5 angles)
+- 站立・一手抚颈一手扶腿 — standing, one hand on neck, other hand on leg (all 5 angles)
+- 站立・双臂后展挺胸 — standing, arms drawn back, chest out (all 5 angles)
+- 站立・单腿后抬 — standing, one leg raised behind (all 5 angles)
+- 站立・分腿双手扶腰 — standing, legs apart, hands on hips (all 5 angles)
+- 站立・单臂上举顶胯 — standing, one arm raised, hip pushed out (all 5 angles)
+- 站立・双手抚后颈 — standing, both hands on back of neck (all 5 angles)
+- 站立・发丝飘扬 — standing, hair flowing (all 5 angles)
+- 站立・踮脚双臂V字 — standing on tiptoe, arms in a V (all 5 angles)
 
-### 双人缠绵 · 坐位
-- 双腿交缠・双手相拉（正面/斜侧/侧面/俯视/仰视）
-- 双手后撑・双腿缠绕（正面/斜侧/侧面/俯视/仰视）
+### 全身单人・标准系 · 趴卧 (full body, single, standard · lying)
+- 仰卧・双臂过头 — lying on back, arms overhead (all 5 angles)
+- 侧卧・托腮 — lying on side, head propped on hand (all 5 angles)
+- 俯卧・抬腿 — lying face down, legs raised (all 5 angles)
+- 仰卧・单膝立起 — lying on back, one knee up (all 5 angles)
+- 侧卧・腰线曲线 — lying on side, waist curve (all 5 angles)
+- 仰卧・双腿竖直向上 — lying on back, legs straight up (all 5 angles)
+- 侧卧・单臂过头 — lying on side, one arm overhead (all 5 angles)
+- 俯卧・以臂枕头 — lying face down, head resting on arms (all 5 angles)
+- 仰卧・胸口上挺 — lying on back, chest lifted (all 5 angles)
 
-### 双人缠绵 · 坐位贴身
-- 侧坐・单腿高抬伸直（正面/斜侧/侧面/俯视/仰视）
+### 全身单人・标准系 · 跪立 (full body, single, standard · kneeling)
+- 跪立・双手扶腿 — kneeling upright, hands on legs (all 5 angles)
+- 跪立・双手抱头后 — kneeling upright, hands behind head (all 5 angles)
+- 单膝跪・手扶膝 — kneeling on one knee, hand on knee (all 5 angles)
+- 跪立・上体后仰 — kneeling upright, upper body leaning back (all 5 angles)
+- 跪立・双臂上举 — kneeling upright, arms raised (all 5 angles)
+- 跪立・一手撩发一手扶腰 — kneeling upright, one hand lifting hair, other hand on hip (all 5 angles)
+- 单膝跪・仰望 — kneeling on one knee, looking up (all 5 angles)
+- 跪立・侧倾・手触地 — kneeling upright, leaning sideways, hand touching the floor (all 5 angles)
+- 跪立・双手扶腰后仰 — kneeling upright, hands on hips, leaning back (all 5 angles)
+- 跪立・摆胯・单臂上举 — kneeling upright, hip swung out, one arm raised (all 5 angles)
 
-### 双人缠绵 · 正常位（传教士）
-- 抬起脚踝・V字打开（正面/斜侧/侧面/俯视/仰视）
-- 双腿搭肩俯身压上（正面/斜侧/侧面/俯视/仰视）
-- 伸腿交叠（正面/斜侧/侧面/俯视/仰视）
-- 双腿缠腰相拥（正面/斜侧/侧面/俯视/仰视）
-- 双腕过头交叠・抱膝（正面/斜侧/侧面/俯视/仰视）
-- 仰卧・以膝撑起腰身（正面/斜侧/侧面/俯视/仰视）
-- 仰卧・腰部被高高抱起（正面/斜侧/侧面/俯视/仰视）
-- 俯身覆上・亲吻胸前（正面/斜侧/侧面/俯视/仰视）
-- 膝盖拉至肩・手握脚踝（正面/斜侧/侧面/俯视/仰视）
-- 抱住膝弯・大幅打开（正面/斜侧/侧面/俯视/仰视）
-- 双膝抱至胸前（正面/斜侧/侧面/俯视/仰视）
+### 全身单人・标准系 · 蹲姿 (full body, single, standard · squatting)
+- 蹲姿・手扶膝 — squatting, hands on knees (all 5 angles)
+- 蹲姿・单手触地 — squatting, one hand touching the floor (all 5 angles)
+- 蹲姿・托腮 — squatting, chin in hand (all 5 angles)
+- 蹲姿・手抚发 — squatting, hand in hair (all 5 angles)
+- 蹲姿・踮脚双手触地 — squatting on tiptoe, both hands touching the floor (all 5 angles)
+- 蹲姿・回头 — squatting, looking back (all 5 angles)
 
-### 双人缠绵 · 立位
-- 面对面・抱起单膝（正面/斜侧/侧面/俯视/仰视）
-- 双臂前伸・腰部被扶（正面/斜侧/侧面/俯视/仰视）
-- 双手腕举过头・被按住（正面/斜侧/侧面/俯视/仰视）
-- 自背后环抱胸前（正面/斜侧/侧面/俯视/仰视）
+### 双人缠绵 · 侧卧位 (couple, intimate · side-lying position)
+- 侧身・单腿搭肩 — on side, one leg over shoulder (all 5 angles)
+- 双腿交叉・单腿搭肩 — legs crossed, one leg over shoulder (all 5 angles)
+- 肘撑・从旁俯视 — propped on elbow, looking down from the side (all 5 angles)
 
-### 双人缠绵 · 立位贴身
-- 相拥・双腿交缠（正面/斜侧/侧面/俯视/仰视）
-- 伸展身体・单腿后举（正面/斜侧/侧面/俯视/仰视）
-- 耳边低语・手触脸颊（正面/斜侧/侧面/俯视/仰视）
-- 被横抱・背部后仰（正面/斜侧/侧面/俯视/仰视）
+### 双人缠绵 · 后入位 (couple, intimate · rear-entry position)
+- 手扶膝前倾站立 — standing bent forward, hands on knees (all 5 angles)
+- 前方四肢着地・后方跪立 — front partner on all fours, rear partner kneeling upright (all 5 angles)
+- 手撑地面・双腿被抱 — hands on the floor, legs held up (all 5 angles)
+- 胸贴地・抬胯 — chest to floor, hips raised (all 5 angles)
+- 深度前屈・双手触地 — deep forward bend, both hands touching the floor (all 5 angles)
+- 俯卧抬起单腿 — lying face down, one leg raised (all 5 angles)
+- 前倾弯腰・自后方扶腰 — bent forward at the waist, held at the hips from behind (all 5 angles)
 
-### 双人缠绵 · 背向坐位
-- 自背后环抱・令其坐于膝上（正面/斜侧/侧面/俯视/仰视）
-- 侧坐于膝上被拥（正面/斜侧/侧面/俯视/仰视）
-- 双腿搭放・倚靠膝上（正面/斜侧/侧面/俯视/仰视）
-- 背向・蹲于膝上（正面/斜侧/侧面/俯视/仰视）
-- 膝上・身体前倾（正面/斜侧/侧面/俯视/仰视）
-- 越过背后・手抚胸前（正面/斜侧/侧面/俯视/仰视）
-- 背靠・双膝大幅打开（正面/斜侧/侧面/俯视/仰视）
+### 双人缠绵 · 坐位 (couple, intimate · seated position)
+- 双腿交缠・双手相拉 — legs intertwined, holding and pulling hands (all 5 angles)
+- 双手后撑・双腿缠绕 — hands propped behind, legs wrapped around (all 5 angles)
 
-### 双人缠绵 · 贴脸系
-- 双腿之间俯卧依偎（正面/斜侧/侧面/俯视/仰视）
-- 抬高腰身・面庞贴近（正面/斜侧/侧面/俯视/仰视）
-- 倒抱交错（正面/斜侧/侧面/俯视/仰视）
-- 双腿之间四肢着地（正面/斜侧/侧面/俯视/仰视）
-- 上方叠压交错（正面/斜侧/侧面/俯视/仰视）
-- 跨跪于脸部上方（正面/斜侧/侧面/俯视/仰视）
+### 双人缠绵 · 坐位贴身 (couple, intimate · seated, close contact)
+- 侧坐・单腿高抬伸直 — side sit, one leg raised high and straight (all 5 angles)
 
-### 双人缠绵 · 贴身
-- 双腿之间托腮（正面/斜侧/侧面/俯视/仰视）
+### 双人缠绵 · 正常位（传教士） (couple, intimate · missionary position)
+- 抬起脚踝・V字打开 — ankles lifted, legs open in a V (all 5 angles)
+- 双腿搭肩俯身压上 — legs over shoulders, partner leaning in on top (all 5 angles)
+- 伸腿交叠 — legs extended and overlapping (all 5 angles)
+- 双腿缠腰相拥 — legs wrapped around waist, embracing (all 5 angles)
+- 双腕过头交叠・抱膝 — wrists crossed overhead, knees held (all 5 angles)
+- 仰卧・以膝撑起腰身 — lying on back, hips propped up on knees (all 5 angles)
+- 仰卧・腰部被高高抱起 — lying on back, hips lifted high (all 5 angles)
+- 俯身覆上・亲吻胸前 — leaning over on top, kissing the chest (all 5 angles)
+- 膝盖拉至肩・手握脚踝 — knees pulled to shoulders, holding ankles (all 5 angles)
+- 抱住膝弯・大幅打开 — holding the backs of the knees, spread wide (all 5 angles)
+- 双膝抱至胸前 — knees pulled to chest (all 5 angles)
 
-### 双人缠绵 · 趴卧
-- 搭腿同眠（正面/斜侧/侧面/俯视/仰视）
+### 双人缠绵 · 立位 (couple, intimate · standing position)
+- 面对面・抱起单膝 — face to face, one knee lifted (all 5 angles)
+- 双臂前伸・腰部被扶 — arms reaching forward, held at the waist (all 5 angles)
+- 双手腕举过头・被按住 — wrists raised overhead, pinned (all 5 angles)
+- 自背后环抱胸前 — embraced from behind, arms around chest (all 5 angles)
 
-### 双人缠绵 · 面对面坐位
-- 盘腿相拥（正面/斜侧/侧面/俯视/仰视）
-- 膝上・双腿绕腰（正面/斜侧/侧面/俯视/仰视）
+### 双人缠绵 · 立位贴身 (couple, intimate · standing, close contact)
+- 相拥・双腿交缠 — embracing, legs intertwined (all 5 angles)
+- 伸展身体・单腿后举 — body stretched, one leg raised behind (all 5 angles)
+- 耳边低语・手触脸颊 — whispering in ear, hand touching cheek (all 5 angles)
+- 被横抱・背部后仰 — carried in arms, back arched (all 5 angles)
 
-### 双人缠绵 · 骑乘位
-- 背向・坐于腰上（正面/斜侧/侧面/俯视/仰视）
-- 上方叠压・双腿伸展（正面/斜侧/侧面/俯视/仰视）
-- 面对面・坐于腰上（正面/斜侧/侧面/俯视/仰视）
-- 倚靠立起之膝而坐（正面/斜侧/侧面/俯视/仰视）
-- 抱紧抬起之单腿（正面/斜侧/侧面/俯视/仰视）
-- 双腿前伸而坐（正面/斜侧/侧面/俯视/仰视）
+### 双人缠绵 · 背向坐位 (couple, intimate · reverse seated position)
+- 自背后环抱・令其坐于膝上 — embraced from behind, seated on partner's lap (all 5 angles)
+- 侧坐于膝上被拥 — side-sitting on lap, embraced (all 5 angles)
+- 双腿搭放・倚靠膝上 — legs draped over, leaning on lap (all 5 angles)
+- 背向・蹲于膝上 — facing away, squatting on lap (all 5 angles)
+- 膝上・身体前倾 — on lap, leaning forward (all 5 angles)
+- 越过背后・手抚胸前 — reaching around from behind, hand on chest (all 5 angles)
+- 背靠・双膝大幅打开 — leaning back against partner, knees spread wide (all 5 angles)
+
+### 双人缠绵 · 贴脸系 (couple, intimate · face-close positions)
+- 双腿之间俯卧依偎 — lying face down between legs, nestled close (all 5 angles)
+- 抬高腰身・面庞贴近 — hips raised, face close (all 5 angles)
+- 倒抱交错 — inverted embrace, interlocked (all 5 angles)
+- 双腿之间四肢着地 — on all fours between legs (all 5 angles)
+- 上方叠压交错 — lying on top, inverted and interlocked (all 5 angles)
+- 跨跪于脸部上方 — kneeling astride above the face (all 5 angles)
+
+### 双人缠绵 · 贴身 (couple, intimate · close contact)
+- 双腿之间托腮 — chin in hands between legs (all 5 angles)
+
+### 双人缠绵 · 趴卧 (couple, intimate · lying)
+- 搭腿同眠 — sleeping together, leg draped over (all 5 angles)
+
+### 双人缠绵 · 面对面坐位 (couple, intimate · face-to-face seated position)
+- 盘腿相拥 — cross-legged, embracing (all 5 angles)
+- 膝上・双腿绕腰 — on lap, legs wrapped around waist (all 5 angles)
+
+### 双人缠绵 · 骑乘位 (couple, intimate · riding position, on top)
+- 背向・坐于腰上 — facing away, sitting on hips (all 5 angles)
+- 上方叠压・双腿伸展 — lying on top, legs extended (all 5 angles)
+- 面对面・坐于腰上 — face to face, sitting on hips (all 5 angles)
+- 倚靠立起之膝而坐 — sitting leaning back against raised knees (all 5 angles)
+- 抱紧抬起之单腿 — hugging one raised leg (all 5 angles)
+- 双腿前伸而坐 — sitting with legs extended forward (all 5 angles)

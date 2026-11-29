@@ -1,17 +1,17 @@
-# 服装素材来源与更新
+# Costume asset sources and updates
 
-现有写实服装 ID 与 CharaDB 的 440 个 ID 保持不变。
+The existing realistic costume IDs and the 440 CharaDB IDs remain unchanged.
 
-## ギア动漫服装
+## ギア anime costumes
 
-- 原站：[衣装集 アニメ版](https://ai-costume-anime-gallery.pages.dev/)，作者ギア（@giaaibusi）。
-- 收录 1,320 条元数据，ID 为 `gia-anime-原ID`；一级分类为二次元，八个中文分类、名称、标签复用对应写实条目。
-- 固定对照快照来自 [hongye007/open-pose-costume](https://github.com/hongye007/open-pose-costume/blob/f08f2e48675caeec85f091dde308cd906582b50f/data/source/costume-anime.json)，修订 `f08f2e48675caeec85f091dde308cd906582b50f`。
-- 项目仅保存元数据快照及其 SHA-256；缩略图、预览图、PNG 原图直接请求原站，不批量下载、不镜像。图片使用条件以原作者说明为准，不能把本项目代码许可理解为图片再分发许可。
-- 原站不可用时会影响图片加载。历史快照用于稳定目录和追溯，不构成图片备份。
+- Original site: [衣装集 アニメ版](https://ai-costume-anime-gallery.pages.dev/), by ギア (@giaaibusi).
+- Includes 1,320 metadata records with IDs of the form `gia-anime-<original ID>`. The top-level category is `二次元` (anime); the eight Chinese categories, names, and tags reuse those of the corresponding realistic entries.
+- The pinned reference snapshot comes from [hongye007/open-pose-costume](https://github.com/hongye007/open-pose-costume/blob/f08f2e48675caeec85f091dde308cd906582b50f/data/source/costume-anime.json), revision `f08f2e48675caeec85f091dde308cd906582b50f`.
+- The project stores only the metadata snapshot and its SHA-256. Thumbnails, preview images, and original PNGs are requested directly from the original site; they are not bulk-downloaded or mirrored. Image usage terms are governed by the original author's statement; this project's code license must not be read as a license to redistribute the images.
+- If the original site is unavailable, image loading is affected. The historical snapshot is used to keep the catalog stable and traceable; it is not an image backup.
 
-## 复现与验证
+## Reproduction and verification
 
-运行 `python scripts/import_gia_anime.py`，从固定快照重建目录和来源记录，不下载图片。更新快照前先审核原作者说明及上游修订，并更新固定哈希和数量校验。
+Run `python scripts/import_gia_anime.py` to rebuild the catalog and source records from the pinned snapshot; it does not download images. Before updating the snapshot, review the original author's statement and the upstream revision, then update the pinned hash and count checks.
 
-服装总数为 3,167：原写实 1,407、CharaDB 440、ギア动漫 1,320。ComfyUI 只允许目录精确收录的原图地址，保持 CharaDB JPEG 并支持ギア PNG/WebP；限制 10 MiB、2,000 万像素、20 秒超时，拒绝上游重定向和任意 URL。未知外部来源 ID 明确报错。
+The total number of costumes is 3,167: 1,407 original realistic, 440 CharaDB, and 1,320 ギア anime. ComfyUI only allows original-image URLs exactly listed in the catalog, keeps CharaDB JPEG, and supports ギア PNG/WebP. Limits are 10 MiB, 20 megapixels, and a 20-second timeout; upstream redirects and arbitrary URLs are rejected. Unknown external source IDs raise an explicit error.

@@ -4,36 +4,36 @@ import { api } from "../../scripts/api.js";
 const LIBRARIES = {
   pose: {
     key: "pose",
-    label: "姿势库 (1,439)",
-    shortLabel: "姿势",
+    label: "Poses (1,439)",
+    shortLabel: "Pose",
     defaultId: "full_single_P001_front",
     titleField: "姿势名称",
     primaryField: "分类",
     secondaryField: "角度",
-    primaryPlaceholder: "全部动作分类",
-    secondaryPlaceholder: "全部视角",
+    primaryPlaceholder: "All pose categories",
+    secondaryPlaceholder: "All angles",
   },
   costume: {
     key: "costume",
-    label: "服装库 (3,224)",
-    shortLabel: "服装",
+    label: "Costumes (3,224)",
+    shortLabel: "Costume",
     defaultId: "SPR-0001",
     titleField: "服装名称",
     primaryField: "一级分类",
     secondaryField: "分类",
-    primaryPlaceholder: "全部 · 现实 / 二次元",
-    secondaryPlaceholder: "全部服装分类",
+    primaryPlaceholder: "All · Real-world / Anime",
+    secondaryPlaceholder: "All costume categories",
   },
   portrait: {
     key: "portrait",
-    label: "人像库 (1,499)",
-    shortLabel: "人像",
+    label: "Portraits (1,499)",
+    shortLabel: "Portrait",
     defaultId: "f71f980dde3",
     titleField: "发型名称",
     primaryField: "发长",
     secondaryField: "分区",
-    primaryPlaceholder: "全部发长",
-    secondaryPlaceholder: "全部分区",
+    primaryPlaceholder: "All hair lengths",
+    secondaryPlaceholder: "All sections",
   },
 };
 
@@ -45,7 +45,15 @@ const NODE_LIB_MAP = {
 };
 
 const catalogueCache = {};
+// Per library: { field: { chineseValue: englishValue } }, built from the loaded rows' `en` blocks.
+const labelMaps = {};
 const PAGE_SIZE = 60;
+const VIEW_LABELS = { front: "Front", diag: "Three-quarter", side: "Side", back: "Back" };
+
+// Widget values come from workflow JSON, which may be untrusted; escape before innerHTML.
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
 
 function injectStylesheet() {
   if (document.getElementById("pca-comfy-styles")) return;
@@ -62,11 +70,38 @@ async function fetchCatalogue(lib) {
     `/pose_character_atlas/catalogue?library=${encodeURIComponent(lib)}`
   );
   if (!resp.ok) {
-    throw new Error(`加载 ${lib} 图库失败: HTTP ${resp.status}`);
+    throw new Error(`Failed to load the ${lib} library: HTTP ${resp.status}`);
   }
   const data = await resp.json();
   catalogueCache[lib] = (data.items || []).map((item) => lib === "costume" ? { ...item, 一级分类: item["一级分类"] || "现实" } : item);
+  labelMaps[lib] = buildLabelMap(catalogueCache[lib]);
   return catalogueCache[lib];
+}
+
+// zh -> en lookup per field, from every loaded row (not the filtered subset).
+function buildLabelMap(items) {
+  const map = {};
+  items.forEach((item) => {
+    if (!item.en) return;
+    Object.entries(item.en).forEach(([field, enValue]) => {
+      if (field === "检索") return;
+      const zhValue = item[field];
+      if (typeof zhValue !== "string" || typeof enValue !== "string" || !zhValue || !enValue) return;
+      (map[field] ||= {})[zhValue] ||= enValue;
+    });
+  });
+  return map;
+}
+
+// English display value for a data field; falls back to the Chinese value when `en` is absent.
+function enValue(lib, item, field) {
+  const zhValue = item?.[field];
+  return item?.en?.[field] || (zhValue ? labelMaps[lib]?.[field]?.[zhValue] : "") || zhValue || "";
+}
+
+// Option text for a Chinese filter value.
+function enLabel(lib, field, zhValue) {
+  return labelMaps[lib]?.[field]?.[zhValue] || zhValue;
 }
 
 function getThumbUrl(lib, id, relPath, useDepth = false) {
@@ -83,11 +118,11 @@ function getThumbUrl(lib, id, relPath, useDepth = false) {
 function getItemTitle(lib, item) {
   const cfg = LIBRARIES[lib];
   return (
-    item[cfg.titleField] ||
-    item["标题"] ||
-    item["姿势名称"] ||
-    item["服装名称"] ||
-    item["发型名称"] ||
+    enValue(lib, item, cfg.titleField) ||
+    enValue(lib, item, "标题") ||
+    enValue(lib, item, "姿势名称") ||
+    enValue(lib, item, "服装名称") ||
+    enValue(lib, item, "发型名称") ||
     item.id
   );
 }
@@ -186,22 +221,22 @@ class PoseAtlasModal {
         <div class="pca-header">
           <div class="pca-title-group">
             <div>
-              <h3 class="pca-title">AI 角色三合一参考图集 (ComfyUI 选图器)</h3>
-              <div class="pca-subtitle">6,162 条中文参考索引 · Shisei / wquguru CC0 · 二次元图片需联网 · <a href="https://github.com/taki-ttt/charadb/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">CharaDB来源条款</a></div>
+              <h3 class="pca-title">AI Character 3-in-1 Reference Gallery (ComfyUI picker)</h3>
+              <div class="pca-subtitle">6,162 indexed references · Shisei / wquguru CC0 · anime images need an internet connection · <a href="https://github.com/taki-ttt/charadb/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">CharaDB source terms</a></div>
             </div>
           </div>
           <div class="pca-tabs" id="pca-tabs"></div>
-          <button class="pca-btn" id="pca-close-btn">关闭 ✕</button>
+          <button class="pca-btn" id="pca-close-btn">Close ✕</button>
         </div>
         <div class="pca-toolbar">
-          <input class="pca-search-input" id="pca-search" type="text" placeholder="搜索中文标题、动作、服装、发型、编号 (如: 坐姿 / 水手服 / 双马尾 / SPR-0001)..." />
+          <input class="pca-search-input" id="pca-search" type="text" placeholder="Search titles, poses, costumes, hairstyles, or IDs (e.g. sitting / sailor / bob / SPR-0001)..." />
           <select class="pca-select" id="pca-filter-primary"></select>
           <select class="pca-select" id="pca-filter-secondary"></select>
-          <select class="pca-select" aria-label="服装来源" id="pca-filter-source"><option value="">全部来源</option><option value="gia">ギア · 写实</option><option value="gia-anime">ギア · 动漫</option><option value="charadb">CharaDB</option><option value="shisei">Shisei · 中国历代</option></select>
-          <button class="pca-btn" id="pca-depth-btn">${this.useDepth ? "🌗 深度图 (Depth)" : "🗿 素体白模"}</button>
-          <button class="pca-btn" id="pca-sfw-btn">${this.safeMode ? "🛡️ 安全模式 (SFW)" : "🔞 18+ 完整模式"}</button>
-          <button class="pca-btn" id="pca-random-btn">🎲 随机抽一张</button>
-          <button class="pca-btn" id="pca-reset-btn">重置筛选</button>
+          <select class="pca-select" aria-label="Costume source" id="pca-filter-source"><option value="">All sources</option><option value="gia">ギア · Realistic</option><option value="gia-anime">ギア · Anime</option><option value="charadb">CharaDB</option><option value="shisei">Shisei · Chinese historical</option></select>
+          <button class="pca-btn" id="pca-depth-btn">${this.useDepth ? "🌗 Depth map" : "🗿 Plain mannequin"}</button>
+          <button class="pca-btn" id="pca-sfw-btn">${this.safeMode ? "🛡️ Safe mode (SFW)" : "🔞 18+ full mode"}</button>
+          <button class="pca-btn" id="pca-random-btn">🎲 Random pick</button>
+          <button class="pca-btn" id="pca-reset-btn">Reset filters</button>
         </div>
         <div class="pca-grid-wrap">
           <div class="pca-grid" id="pca-grid"></div>
@@ -209,10 +244,10 @@ class PoseAtlasModal {
         <div class="pca-footer">
           <div class="pca-recipe-slots" id="pca-recipe-slots"></div>
           <div style="display:flex;align-items:center;gap:8px;">
-            <button class="pca-btn" id="pca-prev-page">上一页</button>
+            <button class="pca-btn" id="pca-prev-page">Previous</button>
             <span id="pca-page-info" style="font-size:12px;color:#9ca3af;">1 / 1</span>
-            <button class="pca-btn" id="pca-next-page">下一页</button>
-            <button class="pca-btn pca-btn-primary" id="pca-apply-btn">确认应用到节点</button>
+            <button class="pca-btn" id="pca-next-page">Next</button>
+            <button class="pca-btn pca-btn-primary" id="pca-apply-btn">Apply to node</button>
           </div>
         </div>
       </div>
@@ -258,7 +293,7 @@ class PoseAtlasModal {
     const depthBtn = backdrop.querySelector("#pca-depth-btn");
     depthBtn.addEventListener("click", () => {
       this.useDepth = !this.useDepth;
-      depthBtn.textContent = this.useDepth ? "🌗 深度图 (Depth)" : "🗿 素体白模";
+      depthBtn.textContent = this.useDepth ? "🌗 Depth map" : "🗿 Plain mannequin";
       if (this.targetNode) {
         setWidgetValue(this.targetNode, "costume_view", this.costumeView);
       setWidgetValue(this.targetNode, "use_depth", this.useDepth);
@@ -270,14 +305,14 @@ class PoseAtlasModal {
     const sfwBtn = backdrop.querySelector("#pca-sfw-btn");
     sfwBtn.addEventListener("click", () => {
       if (this.safeMode) {
-        if (!window.confirm("是否关闭安全模式并显示 18+ 敏感参考分类（性感姿势、双人缠绵、内衣穿搭）？请确认您已年满 18 周岁。")) {
+        if (!window.confirm("Turn off safe mode and show 18+ sensitive reference categories (sexy poses, intimate couple poses, lingerie outfits)? Please confirm that you are at least 18 years old.")) {
           return;
         }
         this.safeMode = false;
       } else {
         this.safeMode = true;
       }
-      sfwBtn.textContent = this.safeMode ? "🛡️ 安全模式 (SFW)" : "🔞 18+ 完整模式";
+      sfwBtn.textContent = this.safeMode ? "🛡️ Safe mode (SFW)" : "🔞 18+ full mode";
       this.page = 1;
       this.populateFilters();
       this.renderGrid();
@@ -343,7 +378,7 @@ class PoseAtlasModal {
     this.renderTabs();
 
     const gridEl = this.backdrop.querySelector("#pca-grid");
-    gridEl.innerHTML = `<div style="padding:40px;color:#9ca3af;">正在加载 ${LIBRARIES[lib].label}...</div>`;
+    gridEl.innerHTML = `<div style="padding:40px;color:#9ca3af;">Loading ${LIBRARIES[lib].label}...</div>`;
 
     await fetchCatalogue(lib);
     this.populateFilters();
@@ -374,7 +409,7 @@ class PoseAtlasModal {
     Array.from(primarySet).forEach((val) => {
       const opt = document.createElement("option");
       opt.value = val;
-      opt.textContent = val;
+      opt.textContent = enLabel(this.activeLib, cfg.primaryField, val);
       pSelect.appendChild(opt);
     });
     pSelect.value = this.primaryFilter;
@@ -388,7 +423,7 @@ class PoseAtlasModal {
       Array.from(secondarySet).forEach((val) => {
         const opt = document.createElement("option");
         opt.value = val;
-        opt.textContent = val;
+        opt.textContent = enLabel(this.activeLib, cfg.secondaryField, val);
         sSelect.appendChild(opt);
       });
       sSelect.value = this.secondaryFilter;
@@ -421,8 +456,9 @@ class PoseAtlasModal {
       }
       if (q) {
         const title = getItemTitle(this.activeLib, it);
+        const zhTitle = it[cfg.titleField] || it["标题"] || "";
         const hay =
-          `${it.id || ""} ${title} ${it["检索"] || ""} ${it["分类"] || ""}`.toLowerCase();
+          `${it.id || ""} ${title} ${zhTitle} ${it["检索"] || ""} ${it.en?.["检索"] || ""} ${it["分类"] || ""} ${enValue(this.activeLib, it, "分类")}`.toLowerCase();
         return hay.includes(q);
       }
       return true;
@@ -438,7 +474,7 @@ class PoseAtlasModal {
     const slice = filtered.slice(start, start + PAGE_SIZE);
 
     const pageInfo = this.backdrop.querySelector("#pca-page-info");
-    pageInfo.textContent = `第 ${this.page} / ${totalPages} 页（共 ${filtered.length} 项）`;
+    pageInfo.textContent = `Page ${this.page} / ${totalPages} (${filtered.length} items)`;
 
     const gridEl = this.backdrop.querySelector("#pca-grid");
     gridEl.innerHTML = "";
@@ -452,35 +488,33 @@ class PoseAtlasModal {
       const card = document.createElement("div");
       card.className = `pca-card ${item.id === selectedId ? "selected" : ""}`;
       const title = getItemTitle(this.activeLib, item);
-      const badge =
-        (cfg.secondaryField && item[cfg.secondaryField]) ||
-        item[cfg.primaryField] ||
-        "";
+      const primaryText = cfg.primaryField ? enValue(this.activeLib, item, cfg.primaryField) : "";
+      const secondaryText = cfg.secondaryField ? enValue(this.activeLib, item, cfg.secondaryField) : "";
+      const badge = secondaryText || primaryText || "";
       const subText =
-        (item[cfg.primaryField] || "") +
-        (cfg.secondaryField && item[cfg.secondaryField]
-          ? ` · ${item[cfg.secondaryField]}`
-          : "") + (item.source === "charadb" ? " · たき AI / CharaDB" : "");
+        primaryText +
+        (secondaryText ? ` · ${secondaryText}` : "") +
+        (item.source === "charadb" ? " · たき AI / CharaDB" : "");
 
       card.innerHTML = `
         <div class="pca-card-img-wrap">
-          <img class="pca-card-img" loading="lazy" src="${getThumbUrl(this.activeLib, item.id, item["缩略图"], this.useDepth)}" alt="${title}" />
-          <span class="pca-card-id">#${item.id}</span>
-          ${badge ? `<span class="pca-card-badge">${badge}</span>` : ""}
+          <img class="pca-card-img" loading="lazy" src="${esc(getThumbUrl(this.activeLib, item.id, item["缩略图"], this.useDepth))}" alt="${esc(title)}" />
+          <span class="pca-card-id">#${esc(item.id)}</span>
+          ${badge ? `<span class="pca-card-badge">${esc(badge)}</span>` : ""}
         </div>
         <div class="pca-card-meta">
-          <div class="pca-card-title" title="${title}">${title}</div>
-          <div class="pca-card-sub">${subText}</div>
+          <div class="pca-card-title" title="${esc(title)}">${esc(title)}</div>
+          <div class="pca-card-sub">${esc(subText)}</div>
         </div>
       `;
 
       if (original.views?.length) {
         const select = document.createElement("select");
         select.className = "pca-select";
-        select.setAttribute("aria-label", "服装视角");
+        select.setAttribute("aria-label", "Costume view");
         original.views.forEach((view) => {
           const option = document.createElement("option");
-          option.value = view.id; option.textContent = view.label;
+          option.value = view.id; option.textContent = VIEW_LABELS[view.id] || view.label;
           select.appendChild(option);
         });
         select.value = chosenView.id;
@@ -512,11 +546,14 @@ class PoseAtlasModal {
       const view = row?.views?.find((v) => v.id === this.costumeView) || row?.views?.[0];
       const pill = document.createElement("div");
       pill.className = `pca-slot-pill ${this.activeLib === libKey ? "active" : ""}`;
+      // Rows of libraries whose tab hasn't been opened yet aren't loaded; fall back to the ID.
+      const slotTitle = row ? getItemTitle(libKey, row) : id;
+      pill.title = slotTitle;
       pill.innerHTML = `
-        <img src="${getThumbUrl(libKey, id, view?.缩略图 || row?.缩略图, this.useDepth)}" alt="${id}" />
+        <img src="${esc(getThumbUrl(libKey, id, view?.缩略图 || row?.缩略图, this.useDepth))}" alt="${esc(slotTitle)}" />
         <div>
-          <div style="font-weight:600;color:#fff;">${LIBRARIES[libKey].shortLabel}</div>
-          <div style="color:#9ca3af;font-family:monospace;">#${id}</div>
+          <div style="font-weight:600;color:#fff;">${esc(LIBRARIES[libKey].shortLabel)}</div>
+          <div style="color:#9ca3af;font-family:monospace;">#${esc(id)}</div>
         </div>
       `;
       pill.addEventListener("click", () => this.switchLibrary(libKey));
@@ -595,31 +632,31 @@ function attachNodePreviewWidget(node, nodeKind) {
       const slots = [
         {
           lib: "portrait",
-          label: "人像",
+          label: "Portrait",
           val:
             findWidget(node, "portrait_id")?.value ||
             LIBRARIES.portrait.defaultId,
         },
         {
           lib: "costume",
-          label: "服装",
+          label: "Costume",
           val:
             findWidget(node, "costume_id")?.value ||
             LIBRARIES.costume.defaultId,
         },
         {
           lib: "pose",
-          label: useDepth ? "姿势(深度)" : "姿势",
+          label: useDepth ? "Pose (depth)" : "Pose",
           val: findWidget(node, "pose_id")?.value || LIBRARIES.pose.defaultId,
         },
       ];
       slots.forEach((s) => {
         const card = document.createElement("div");
         card.className = "pca-node-thumb-card";
-        card.title = `点击更换${s.label}参考图`;
+        card.title = `Click to change the ${s.label.toLowerCase()} reference`;
         card.innerHTML = `
-          <img src="${(s.lib === "costume" ? `/pose_character_atlas/image?library=costume&id=${encodeURIComponent(s.val)}&kind=thumb&view=${encodeURIComponent(findWidget(node, "costume_view")?.value || "front")}` : getThumbUrl(s.lib, s.val, null, useDepth))}" alt="${s.val}" />
-          <div class="pca-node-thumb-label">${s.label} #${s.val}</div>
+          <img src="${esc(s.lib === "costume" ? `/pose_character_atlas/image?library=costume&id=${encodeURIComponent(s.val)}&kind=thumb&view=${encodeURIComponent(findWidget(node, "costume_view")?.value || "front")}` : getThumbUrl(s.lib, s.val, null, useDepth))}" alt="${esc(s.val)}" />
+          <div class="pca-node-thumb-label">${esc(s.label)} #${esc(s.val)}</div>
         `;
         card.addEventListener("click", () => {
           modalInstance.open({ node, initialLib: s.lib, mode: "recipe" });
@@ -631,10 +668,10 @@ function attachNodePreviewWidget(node, nodeKind) {
         findWidget(node, "image_id")?.value || LIBRARIES[nodeKind].defaultId;
       const card = document.createElement("div");
       card.className = "pca-node-thumb-card";
-      card.title = "点击打开图库选图";
+      card.title = "Click to pick from the gallery";
       card.innerHTML = `
-        <img src="${(nodeKind === "costume" ? `/pose_character_atlas/image?library=costume&id=${encodeURIComponent(id)}&kind=thumb&view=${encodeURIComponent(findWidget(node, "costume_view")?.value || "front")}` : getThumbUrl(nodeKind, id, null, useDepth))}" alt="${id}" />
-        <div class="pca-node-thumb-label">${LIBRARIES[nodeKind].shortLabel}${nodeKind === "pose" && useDepth ? "(深度)" : ""} #${id}</div>
+        <img src="${esc(nodeKind === "costume" ? `/pose_character_atlas/image?library=costume&id=${encodeURIComponent(id)}&kind=thumb&view=${encodeURIComponent(findWidget(node, "costume_view")?.value || "front")}` : getThumbUrl(nodeKind, id, null, useDepth))}" alt="${esc(id)}" />
+        <div class="pca-node-thumb-label">${esc(LIBRARIES[nodeKind].shortLabel)}${nodeKind === "pose" && useDepth ? " (depth)" : ""} #${esc(id)}</div>
       `;
       card.addEventListener("click", () => {
         modalInstance.open({ node, initialLib: nodeKind, mode: "single" });
@@ -680,8 +717,8 @@ app.registerExtension({
 
       const btnLabel =
         nodeKind === "recipe"
-          ? "🎨 打开三合一选图器"
-          : `🖼️ 打开${LIBRARIES[nodeKind].shortLabel}图库选图`;
+          ? "🎨 Open 3-in-1 picker"
+          : `🖼️ Open ${LIBRARIES[nodeKind].shortLabel.toLowerCase()} gallery`;
 
       this.addWidget("button", btnLabel, null, () => {
         modalInstance.open({

@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""把日文/英文数据回填为中文：
+"""Backfill the Japanese/English source data into Chinese:
 - Pose:     data/pose-zh.json / meta-zh.json
 - Costume:  data/costume-zh.json / costume-meta-zh.json
 - Portrait: data/portrait-zh.json / portrait-meta-zh.json
-- 对照表:   data/translations.csv
+- Glossary: data/translations.csv
 
-用法（在仓库根目录）: python3 scripts/apply_translation.py
+Usage (from the repo root): python3 scripts/apply_translation.py
 """
 import csv
 import json
@@ -14,12 +14,13 @@ import sys
 from collections import Counter
 
 import i18n
+import i18n_en
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
 
 # ==============================================================================
-# 1. POSE 翻译
+# 1. POSE translation
 # ==============================================================================
 with open(os.path.join(DATA, "pose.json"), encoding="utf-8") as f:
     pose_data = json.load(f)
@@ -36,11 +37,22 @@ pose_maps = {
 missing = {k: sorted({x.get(k) for x in pose_data} - set(m)) for k, m in pose_maps.items()}
 bad = {k: v for k, v in missing.items() if v}
 if bad:
-    print("!! Pose 缺失译词：")
+    print("!! Pose: missing translations:")
     for k, v in bad.items():
         for s in v:
             print(f"  [{k}] {s}")
     sys.exit(1)
+
+def pose_en(x):
+    en = {
+        "体系": i18n_en.SYSTEM_EN[x["系統"]],
+        "分类": i18n_en.CATEGORY_EN[x["分類"]],
+        "姿势名称": i18n_en.POSE_EN[x["ポーズ名"]],
+        "角度": i18n_en.ANGLE_EN[x["アングル"]],
+    }
+    en["检索"] = f'{x["id"]} {x["ポーズ番号"]} {en["体系"]} {en["分类"]} {en["姿势名称"]} {en["角度"]}'
+    return en
+
 
 pose_out = []
 for x in pose_data:
@@ -54,6 +66,7 @@ for x in pose_data:
         "缩略图": x["サムネ"],
         "原图": x["原寸"],
         "检索": f'{x["id"]} {i18n.SYSTEM[x["系統"]]}{i18n.CATEGORY[x["分類"]]}{i18n.POSE[x["ポーズ名"]]}{i18n.ANGLE[x["アングル"]]}',
+        "en": pose_en(x),
     })
 with open(os.path.join(DATA, "pose-zh.json"), "w", encoding="utf-8") as f:
     json.dump(pose_out, f, ensure_ascii=False, indent=1)
@@ -62,7 +75,7 @@ with open(os.path.join(DATA, "meta-zh.json"), "w", encoding="utf-8") as f:
     json.dump({"体系分类": [i18n.SYSTEM[s] for s in pose_meta["lines"]]}, f, ensure_ascii=False, indent=2)
 
 # ==============================================================================
-# 2. COSTUME 翻译
+# 2. COSTUME translation
 # ==============================================================================
 costume_path = os.path.join(DATA, "costume.json")
 costume_out = []
@@ -75,13 +88,15 @@ if os.path.exists(costume_path):
     missing_cats = sorted({x["カテゴリ"] for x in costume_data} - set(i18n.COSTUME_CATEGORY))
     missing_words = sorted({w for x in costume_data for w in x["キーワード"].split()} - set(i18n.COSTUME_WORD_ALL))
     if missing_cats or missing_words:
-        print("!! Costume 缺失译词：", missing_cats, missing_words)
+        print("!! Costume: missing translations:", missing_cats, missing_words)
         sys.exit(1)
 
     for x in costume_data:
         cid = x["id"]
         cat_zh = i18n.COSTUME_CATEGORY[x["カテゴリ"]]
         name_zh, tags_zh = i18n.translate_costume_keywords(x["キーワード"])
+        name_en, tags_en = i18n_en.translate_costume_keywords_en(x["キーワード"])
+        cat_en = i18n_en.COSTUME_CATEGORY_EN[x["カテゴリ"]]
         thumb_rel = f"thumbs/costume/{cid}.webp"
         img_rel = f"img/costume/{cid}.webp"
         costume_out.append({
@@ -94,6 +109,8 @@ if os.path.exists(costume_path):
             "预览图": img_rel,
             "原图": img_rel,
             "检索": f'{cid} {cat_zh} {name_zh} {" ".join(tags_zh)} {x["キーワード"]}',
+            "en": {"分类": cat_en, "服装名称": name_en, "标签": tags_en,
+                   "检索": f'{cid} {cat_en} {name_en} {x["キーワード"]}'},
         })
 
     with open(os.path.join(DATA, "costume-zh.json"), "w", encoding="utf-8") as f:
@@ -112,7 +129,7 @@ if os.path.exists(costume_path):
         )
 
 # ==============================================================================
-# 3. PORTRAIT 翻译
+# 3. PORTRAIT translation
 # ==============================================================================
 portrait_path = os.path.join(DATA, "portrait.json")
 portrait_out = []
@@ -126,7 +143,7 @@ if os.path.exists(portrait_path):
     missing_hair = sorted({x["hair"] for x in portrait_data} - set(i18n.PORTRAIT_HAIR))
     missing_style = sorted({x.get("style", "") for x in portrait_data} - set(i18n.PORTRAIT_STYLE))
     if missing_sec or missing_hair or missing_style:
-        print("!! Portrait 缺失译词：", missing_sec, missing_hair, missing_style)
+        print("!! Portrait: missing translations:", missing_sec, missing_hair, missing_style)
         sys.exit(1)
 
     rank_set = set(portrait_rank.get("top", {}).get("総合", []))
@@ -142,6 +159,15 @@ if os.path.exists(portrait_path):
             title_zh = style_zh
         else:
             title_zh = f"{hair_zh}・{style_zh}"
+        sec_en = i18n_en.PORTRAIT_SECTION_EN[x["section"]]
+        hair_en = i18n_en.PORTRAIT_HAIR_EN[x["hair"]]
+        style_en = i18n_en.PORTRAIT_STYLE_EN[raw_style]
+        if not raw_style:
+            title_en = f"{hair_en} · Standard"
+        elif hair_zh in style_zh:
+            title_en = style_en
+        else:
+            title_en = f"{hair_en} · {style_en}"
         thumb_rel = f"thumbs/portrait/{pid}.webp"
         full_rel = f"img/portrait/{pid}.webp"
         portrait_out.append({
@@ -158,6 +184,8 @@ if os.path.exists(portrait_path):
             "缩略图": thumb_rel,
             "原图": full_rel,
             "检索": f"{pid} {sec_zh} {hair_zh} {style_zh}",
+            "en": {"分区": sec_en, "发长": hair_en, "发型名称": style_en, "标题": title_en,
+                   "检索": f"{pid} {sec_en} {hair_en} {style_en}"},
         })
 
     with open(os.path.join(DATA, "portrait-zh.json"), "w", encoding="utf-8") as f:
@@ -180,7 +208,7 @@ if os.path.exists(portrait_path):
         )
 
 # ==============================================================================
-# 4. 导出双语对照表 translations.csv
+# 4. Export the bilingual glossary translations.csv
 # ==============================================================================
 with open(os.path.join(DATA, "translations.csv"), "w", encoding="utf-8-sig", newline="") as f:
     w = csv.writer(f)
@@ -211,6 +239,6 @@ with open(os.path.join(DATA, "translations.csv"), "w", encoding="utf-8-sig", new
         for jp in sorted(i18n.PORTRAIT_STYLE):
             w.writerow(["人像:发型", jp or "(空/默认)", i18n.PORTRAIT_STYLE[jp], style_cnt[jp]])
 
-print(f"OK 姿势记录数: {len(pose_out)}, 服装记录数: {len(costume_out)}, 人像记录数: {len(portrait_out)}")
-print("OK 合计翻译记录数:", len(pose_out) + len(costume_out) + len(portrait_out))
+print(f"OK pose records: {len(pose_out)}, costume records: {len(costume_out)}, portrait records: {len(portrait_out)}")
+print("OK total translated records:", len(pose_out) + len(costume_out) + len(portrait_out))
 

@@ -23,7 +23,7 @@ import { ComfyConnectionStatus } from '@/components/studio/ComfyConnectionStatus
 import { COMFY_CONNECTION_LABELS } from '@/store/useComfyConnection'
 
 export const Route = createFileRoute('/settings')({
-  staticData: { title: 'API 配置' },
+  staticData: { title: 'API Settings' },
   component: SettingsPage,
 })
 
@@ -43,13 +43,13 @@ function SettingsPage() {
     try {
       const found = await detectComfyUi(pCfg.baseUrl, pCfg.apiKey)
       if (!found) {
-        toast.error('未找到可用的 ComfyUI（已尝试当前地址、127.0.0.1:8000、127.0.0.1:8188），请确认已启动并检查跨域设置', {
+        toast.error('No ComfyUI instance found (tried the current address, 127.0.0.1:8000, and 127.0.0.1:8188). Make sure it is running and check your CORS settings.', {
           duration: 10000,
         })
         return
       }
       updateProviderConfig('comfyui', { baseUrl: found.baseUrl })
-      toast.success(`已识别：${found.info}（${found.baseUrl}）`)
+      toast.success(`Detected: ${found.info} (${found.baseUrl})`)
     } finally {
       setTestingComfy(false)
     }
@@ -58,18 +58,18 @@ function SettingsPage() {
   return (
     <>
       <PageHeader
-        title="API 接口配置"
+        title="API Settings"
         actions={
           <Button size="sm" asChild>
             <Link to="/studio">
               <SparklesIcon className="size-4" />
-              返回合成台
+              Back to Studio
             </Link>
           </Button>
         }
       />
 
-      {/* 五大协议切换标签 */}
+      {/* Tabs for the five provider protocols */}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
         {PROVIDER_ORDER.map((id) => {
           const itemMeta = PROVIDER_META[id]
@@ -89,13 +89,13 @@ function SettingsPage() {
                   : 'border-border/60 bg-card hover:bg-muted/40'
               }`}
             >
-              <span className="min-w-0"><span className="block truncate text-sm">{itemMeta.name}</span><span className="block text-xs font-normal text-muted-foreground">{id === 'comfyui' ? COMFY_CONNECTION_LABELS[comfyConnection.status] : hasKey ? '已配置' : '未配置 Key'}</span></span>
+              <span className="min-w-0"><span className="block truncate text-sm">{itemMeta.name}</span><span className="block text-xs font-normal text-muted-foreground">{id === 'comfyui' ? COMFY_CONNECTION_LABELS[comfyConnection.status] : hasKey ? 'Configured' : 'No key set'}</span></span>
               <span
                 aria-hidden="true"
                 className={`size-2 shrink-0 rounded-full ${
                   id === 'comfyui' && comfyConnection.status === 'connected' ? 'bg-emerald-500' : hasKey ? 'bg-amber-500' : 'bg-muted-foreground/30'
                 }`}
-                title={id === 'comfyui' ? COMFY_CONNECTION_LABELS[comfyConnection.status] : hasKey ? '已配置，尚未检测' : '未配置 Key'}
+                title={id === 'comfyui' ? COMFY_CONNECTION_LABELS[comfyConnection.status] : hasKey ? 'Configured, not tested yet' : 'No key set'}
               />
             </button>
           )
@@ -104,23 +104,23 @@ function SettingsPage() {
 
       {pid === 'comfyui' && <ComfyConnectionStatus />}
 
-      {/* 当前厂商连接配置 */}
+      {/* Connection settings for the current provider */}
       <Section
-        title={`${meta.name} 连接配置`}
+        title={`${meta.name} Connection`}
         actions={
           <div className="flex items-center gap-1.5">
             {pid === 'comfyui' && (
               <>
                 <Button variant="outline" size="sm" onClick={handleDetectComfy} disabled={testingComfy}>
                   <ScanSearchIcon className="size-3.5" />
-                  自动识别
+                  Auto-detect
                 </Button>
               </>
             )}
             <Button variant="ghost" size="sm" asChild>
               <a href={meta.docUrl} target="_blank" rel="noreferrer">
                 <ExternalLinkIcon className="size-3.5" />
-                文档
+                Docs
               </a>
             </Button>
             <Button
@@ -131,20 +131,20 @@ function SettingsPage() {
                   baseUrl: meta.defaultBaseUrl,
                   model: meta.models[0].value,
                 })
-                toast.success('已恢复默认')
+                toast.success('Defaults restored')
               }}
             >
               <RotateCcwIcon className="size-3.5" />
-              重置
+              Reset
             </Button>
           </div>
         }
       >
         <Field
-          label={pid === 'comfyui' ? 'ComfyUI 地址 (Base URL)' : 'Base URL'}
+          label={pid === 'comfyui' ? 'ComfyUI address (Base URL)' : 'Base URL'}
           hint={
             pid === 'comfyui'
-              ? `本地运行本站时填 /comfy（同源代理，无需改跨域设置）；直连时 ComfyUI 需加启动参数 --enable-cors-header "${typeof window !== 'undefined' ? window.location.origin : '*'}"。Desktop 版默认端口 8000，便携版 8188`
+              ? `When running this site locally, enter /comfy (same-origin proxy, no CORS changes needed). For a direct connection, start ComfyUI with --enable-cors-header "${typeof window !== 'undefined' ? window.location.origin : '*'}". The Desktop app uses port 8000 by default; the portable build uses 8188.`
               : undefined
           }
         >
@@ -157,7 +157,7 @@ function SettingsPage() {
           />
         </Field>
 
-        <Field label={pid === 'comfyui' ? 'API Key（可选，本地留空）' : 'API Key'}>
+        <Field label={pid === 'comfyui' ? 'API Key (optional, leave blank for local)' : 'API Key'}>
           <div className="relative">
             <Input
               type={showKey ? 'text' : 'password'}
@@ -165,8 +165,8 @@ function SettingsPage() {
               onChange={(e) => updateProviderConfig(pid, { apiKey: e.target.value })}
               placeholder={
                 pid === 'comfyui'
-                  ? '本地 ComfyUI 无需填写，远程鉴权可填 Token'
-                  : '输入 API Key（仅保存在本地浏览器）'
+                  ? 'Not needed for local ComfyUI; enter a token for remote auth'
+                  : 'Enter API key (stored only in this browser)'
               }
               className="pr-10"
             />
@@ -181,7 +181,7 @@ function SettingsPage() {
         </Field>
 
         {pid !== 'comfyui' && (
-          <Field label="默认模型 ID">
+          <Field label="Default model ID">
             <Select
               value={pCfg.model}
               onValueChange={(v) => updateProviderConfig(pid, { model: v })}
@@ -201,11 +201,11 @@ function SettingsPage() {
         )}
 
         {pid !== 'comfyui' && pCfg.model === 'custom' && (
-          <Field label="自定义模型 ID">
+          <Field label="Custom model ID">
             <Input
               value={pCfg.customModel}
               onChange={(e) => updateProviderConfig(pid, { customModel: e.target.value })}
-              placeholder={pid === 'doubao' ? 'ep-2026xxxx 或模型 ID' : '输入模型 ID'}
+              placeholder={pid === 'doubao' ? 'ep-2026xxxx or model ID' : 'Enter model ID'}
               className="font-mono text-xs"
             />
           </Field>
@@ -213,14 +213,14 @@ function SettingsPage() {
       </Section>
 
       {pid === 'comfyui' && (
-        <p className="text-sm text-muted-foreground">模型由工作流决定。请返回合成台导入工作流，并设置人像、服装和姿势节点。</p>
+        <p className="text-sm text-muted-foreground">The workflow determines the model. Go back to the studio to import a workflow and set the portrait, costume, and pose nodes.</p>
       )}
 
-      {/* 全局传输设置 */}
-      {pid === 'pixai' && <p className="text-sm text-muted-foreground">支持 Tsubaki.3 和 Tsubaki.3 Flash，每次输出一张。人像、服装、姿势各一图，按原始图片上传；默认启用本站代理。Key 随请求发送到本站代理与 PixAI，请仅在可信部署上使用。</p>}
+      {/* Global transport settings */}
+      {pid === 'pixai' && <p className="text-sm text-muted-foreground">Supports Tsubaki.3 and Tsubaki.3 Flash, one image per run. Provide one portrait, one costume, and one pose image, uploaded as originals; the site proxy is on by default. Your key is sent with each request to the site proxy and PixAI, so use it only on a trusted deployment.</p>}
       {pid !== 'comfyui' && (
-        <Section title="全局请求选项">
-          {pid !== 'pixai' && <Field label="参考图传参方式">
+        <Section title="Global Request Options">
+          {pid !== 'pixai' && <Field label="Reference image transfer">
             <Select
               value={apiConfig.imagePassMode}
               onValueChange={(v) => updateApiConfig({ imagePassMode: v as ImagePassMode })}
@@ -229,19 +229,19 @@ function SettingsPage() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="url">传递图片 URL（免上传文件，推荐）</SelectItem>
-                <SelectItem value="base64">转 Base64 编码传输</SelectItem>
+                <SelectItem value="url">Pass image URL (no file upload, recommended)</SelectItem>
+                <SelectItem value="base64">Encode as Base64</SelectItem>
               </SelectContent>
             </Select>
           </Field>}
 
           <Field
-            label="服务端 CORS 代理 (/api/proxy)"
-            hint="默认关闭（浏览器直连）；切换到阿里云百炼 (Qwen)、火山方舟 (Doubao) 或 PixAI 时会自动开启。仅支持白名单域名（可通过服务端环境变量 PROXY_ALLOWED_ORIGINS 扩展）"
+            label="Server CORS proxy (/api/proxy)"
+            hint="Off by default (direct browser requests). Turns on automatically when you switch to Alibaba Cloud Bailian (Qwen), Volcano Engine Ark (Doubao), or PixAI. Only allowlisted domains are supported (extend the list with the PROXY_ALLOWED_ORIGINS server environment variable)."
           >
             <div className="flex h-9 items-center justify-between rounded-xl border bg-background px-3">
               <span className="text-xs text-muted-foreground">
-                {apiConfig.useProxy ? '已启用（解决跨域限制）' : '已关闭（浏览器直连）'}
+                {apiConfig.useProxy ? 'On (works around CORS restrictions)' : 'Off (direct browser requests)'}
               </span>
               <Switch
                 checked={apiConfig.useProxy}
@@ -253,9 +253,9 @@ function SettingsPage() {
       )}
 
       <div className="flex justify-end">
-        <Button size="sm" onClick={() => toast.success('配置已保存')}>
+        <Button size="sm" onClick={() => toast.success('Settings saved')}>
           <CheckIcon className="size-4" />
-          保存配置
+          Save settings
         </Button>
       </div>
     </>
